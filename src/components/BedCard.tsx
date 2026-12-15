@@ -13,15 +13,15 @@ import {
 import { BedRecord, DoctorRoleType } from '../types/handover';
 import {
   calculateEwsScore,
+  calculateHospitalDuration,
   formatDateId,
-  formatHospitalDays,
   validateSbarCompleteness,
 } from '../utils/ews';
 import { maskMrn, maskPatientName } from '../utils/privacy';
 
 interface BedCardProps {
   bed: BedRecord;
-  sessionDate: string;
+  realtimeNow: Date;
   isSelected?: boolean;
   privacyMasked?: boolean;
   onSelect: (bed: BedRecord) => void;
@@ -40,7 +40,7 @@ interface BedCardProps {
 
 export const BedCard: React.FC<BedCardProps> = ({
   bed,
-  sessionDate,
+  realtimeNow,
   isSelected = false,
   privacyMasked = false,
   onSelect,
@@ -94,6 +94,7 @@ export const BedCard: React.FC<BedCardProps> = ({
   const p = bed.patient;
   const ews = calculateEwsScore(p.vitals, p.consciousness);
   const sbarCheck = validateSbarCompleteness(p);
+  const stayDuration = calculateHospitalDuration(p.admittedDate, p.admittedAt, realtimeNow);
 
   const isCritical = p.acuity === 'Kritis';
   const isObservasi = p.acuity === 'Observasi';
@@ -165,10 +166,24 @@ export const BedCard: React.FC<BedCardProps> = ({
               <p className="text-[11px] text-slate-600 mt-0.5 tabular-nums">
                 <span>Masuk: {formatDateId(p.admittedDate)}</span>
                 <span aria-hidden="true"> · </span>
-                <span className="font-semibold text-teal-800">
-                  {formatHospitalDays(p.admittedDate, sessionDate)}
+                <span
+                  className={`font-semibold ${
+                    stayDuration.isLongStayWarning ? 'text-red-700' : 'text-teal-800'
+                  }`}
+                >
+                  {stayDuration.formattedDays}
+                </span>
+                <span aria-hidden="true"> · </span>
+                <span className="font-mono text-slate-700">
+                  {stayDuration.formattedHours}
                 </span>
               </p>
+              {stayDuration.isLongStayWarning && (
+                <p className="mt-1 px-2 py-1 rounded-lg bg-amber-50 border border-amber-300 text-[11px] font-semibold text-amber-900 flex items-center gap-1.5">
+                  <AlertTriangle className="w-3.5 h-3.5 text-amber-700 shrink-0" aria-hidden="true" />
+                  <span>Peringatan: Sudah {stayDuration.formattedDays} (≥ 4 hari)</span>
+                </p>
+              )}
             </div>
             <ChevronRight className="w-4 h-4 text-slate-400 shrink-0 mt-1" aria-hidden="true" />
           </div>

@@ -17,9 +17,9 @@ import {
 } from '../types/handover';
 import {
   calculateEwsScore,
+  calculateHospitalDuration,
   computeDailyCensus,
   formatDateId,
-  formatHospitalDays,
   getNextShiftLabel,
   validateSbarCompleteness,
 } from '../utils/ews';
@@ -28,6 +28,8 @@ interface HandoverSessionPanelProps {
   beds: BedRecord[];
   session: ShiftSession;
   movements: PatientMovementEntry[];
+  realtimeNow: Date;
+  realtimeDate: string;
   onUpdateSession: (patch: Partial<ShiftSession>) => void;
   onToggleVerify: (bedNumber: number, verified: boolean, receiverNote?: string) => void;
   onToggleTask: (bedNumber: number, taskText: string, markDone: boolean) => void;
@@ -46,6 +48,8 @@ export const HandoverSessionPanel: React.FC<HandoverSessionPanelProps> = ({
   beds,
   session,
   movements,
+  realtimeNow,
+  realtimeDate,
   onUpdateSession,
   onToggleVerify,
   onToggleTask,
@@ -59,8 +63,8 @@ export const HandoverSessionPanel: React.FC<HandoverSessionPanelProps> = ({
   const [quickNote, setQuickNote] = useState<Record<number, string>>({});
 
   const dailyCensus = useMemo(
-    () => computeDailyCensus(beds, movements, session.date),
-    [beds, movements, session.date]
+    () => computeDailyCensus(beds, movements, realtimeDate),
+    [beds, movements, realtimeDate]
   );
 
   const occupiedBeds = useMemo(
@@ -419,6 +423,7 @@ export const HandoverSessionPanel: React.FC<HandoverSessionPanelProps> = ({
           {orderedBeds.map((bed) => {
             const p = bed.patient!;
             const ews = calculateEwsScore(p.vitals, p.consciousness);
+            const stayDuration = calculateHospitalDuration(p.admittedDate, p.admittedAt, realtimeNow);
             const noteVal =
               quickNote[bed.bedNumber] !== undefined
                 ? quickNote[bed.bedNumber]
@@ -471,10 +476,24 @@ export const HandoverSessionPanel: React.FC<HandoverSessionPanelProps> = ({
                       </h3>
                       <p className="text-xs text-slate-600 mt-0.5 tabular-nums">
                         Masuk: {formatDateId(p.admittedDate)} ·{' '}
-                        <span className="font-semibold text-teal-800">
-                          {formatHospitalDays(p.admittedDate, session.date)}
+                        <span
+                          className={`font-semibold ${
+                            stayDuration.isLongStayWarning ? 'text-red-700' : 'text-teal-800'
+                          }`}
+                        >
+                          {stayDuration.formattedDays}
+                        </span>
+                        {' · '}
+                        <span className="font-mono text-slate-700">
+                          {stayDuration.formattedHours}
                         </span>
                       </p>
+                      {stayDuration.isLongStayWarning && (
+                        <p className="mt-1 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-300 text-xs font-semibold text-amber-900">
+                          <AlertTriangle className="w-3.5 h-3.5 text-amber-700 shrink-0" />
+                          <span>Peringatan: Pasien sudah {stayDuration.formattedDays} (≥ 4 hari)</span>
+                        </p>
+                      )}
                       <p className="text-xs font-medium text-slate-700 mt-0.5">
                         {p.diagnosis}
                       </p>

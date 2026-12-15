@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
-import { LogOut, X } from 'lucide-react';
+import { AlertTriangle, LogOut, X } from 'lucide-react';
 import { BedRecord } from '../types/handover';
-import { formatDateId, formatHospitalDays } from '../utils/ews';
+import { calculateHospitalDuration, formatDateId } from '../utils/ews';
 
 export const KRS_OPTIONS = [
   'Pulang Medis / Sembuh',
@@ -14,7 +14,9 @@ export const KRS_OPTIONS = [
 interface KrsModalProps {
   occupiedBeds: BedRecord[];
   initialBedNumber?: number;
-  sessionDate: string;
+  realtimeNow: Date;
+  realtimeDate: string;
+  realtimeTime: string;
   onClose: () => void;
   onConfirmKrs: (bedNumber: number, reason: string) => void;
 }
@@ -22,7 +24,9 @@ interface KrsModalProps {
 export const KrsModal: React.FC<KrsModalProps> = ({
   occupiedBeds,
   initialBedNumber,
-  sessionDate,
+  realtimeNow,
+  realtimeDate,
+  realtimeTime,
   onClose,
   onConfirmKrs,
 }) => {
@@ -36,6 +40,15 @@ export const KrsModal: React.FC<KrsModalProps> = ({
     () => occupiedBeds.find((b) => b.bedNumber === selectedBedNum) || occupiedBeds[0] || null,
     [occupiedBeds, selectedBedNum]
   );
+
+  const selectedDuration = useMemo(() => {
+    if (!selectedBed?.patient) return null;
+    return calculateHospitalDuration(
+      selectedBed.patient.admittedDate,
+      selectedBed.patient.admittedAt,
+      realtimeNow
+    );
+  }, [selectedBed, realtimeNow]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -118,10 +131,23 @@ export const KrsModal: React.FC<KrsModalProps> = ({
               </p>
               <p className="text-slate-600 tabular-nums">
                 Masuk: {formatDateId(selectedBed.patient.admittedDate)} ·{' '}
-                <strong className="text-teal-800">
-                  {formatHospitalDays(selectedBed.patient.admittedDate, sessionDate)}
+                <strong className={selectedDuration?.isLongStayWarning ? 'text-red-700' : 'text-teal-800'}>
+                  {selectedDuration?.formattedDays}
+                </strong>{' '}
+                · <span className="font-mono">{selectedDuration?.formattedHours}</span>
+              </p>
+              <p className="text-slate-700 font-medium tabular-nums">
+                Tanggal &amp; Jam Keluar (Realtime):{' '}
+                <strong className="font-mono text-slate-900">
+                  {formatDateId(realtimeDate)} · {realtimeTime}
                 </strong>
               </p>
+              {selectedDuration?.isLongStayWarning && (
+                <p className="mt-1 px-2.5 py-1.5 rounded-lg bg-amber-50 border border-amber-300 text-amber-900 font-semibold flex items-center gap-1.5">
+                  <AlertTriangle className="w-3.5 h-3.5 text-amber-700 shrink-0" />
+                  <span>Peringatan: Pasien dirawat {selectedDuration.formattedDays} (≥ 4 hari)</span>
+                </p>
+              )}
             </div>
 
             <div className="space-y-2">
@@ -170,7 +196,7 @@ export const KrsModal: React.FC<KrsModalProps> = ({
             </div>
 
             <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
-              Setelah konfirmasi KRS, pasien otomatis masuk ke rekap <strong>KRS harian</strong> dan{' '}
+              Setelah konfirmasi KRS, pasien otomatis masuk ke rekap <strong>KRS harian tanggal {formatDateId(realtimeDate)}</strong> dan{' '}
               <strong>{selectedBed.roomLabel} · {selectedBed.bedCode} langsung dikosongkan</strong>.
             </div>
 

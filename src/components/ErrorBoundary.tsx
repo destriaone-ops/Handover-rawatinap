@@ -28,6 +28,18 @@ export class ErrorBoundary extends React.Component<
     return { hasError: true, message };
   }
 
+  handleResetSessionAndReload = () => {
+    try {
+      window.localStorage.removeItem('sakura_station_signed_out');
+      window.sessionStorage.removeItem('sakura_station_signed_out');
+      window.sessionStorage.removeItem('sakura_active_staff_id');
+      window.sessionStorage.removeItem('sakura_screen_locked_ui');
+    } catch {
+      // Ignore storage cleanup errors
+    }
+    window.location.href = '/';
+  };
+
   render() {
     if (this.state.hasError) {
       return (
@@ -44,14 +56,23 @@ export class ErrorBoundary extends React.Component<
                 {this.state.message}
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => window.location.reload()}
-              className="w-full min-h-[42px] px-4 py-2 rounded-xl bg-teal-700 text-white text-xs font-semibold hover:bg-teal-800 inline-flex items-center justify-center gap-2 cursor-pointer"
-            >
-              <RefreshCw className="w-4 h-4" />
-              <span>Muat Ulang Aplikasi</span>
-            </button>
+            <div className="space-y-2">
+              <button
+                type="button"
+                onClick={() => window.location.reload()}
+                className="w-full min-h-[42px] px-4 py-2 rounded-xl bg-teal-700 text-white text-xs font-semibold hover:bg-teal-800 inline-flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <RefreshCw className="w-4 h-4" />
+                <span>Muat Ulang Aplikasi</span>
+              </button>
+              <button
+                type="button"
+                onClick={this.handleResetSessionAndReload}
+                className="w-full min-h-[40px] px-4 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50 cursor-pointer"
+              >
+                Reset Sesi Lokal &amp; Kembali ke Login
+              </button>
+            </div>
           </div>
         </div>
       );

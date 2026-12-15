@@ -8,12 +8,12 @@ import {
   Search,
 } from 'lucide-react';
 import { BedRecord, TeamZone } from '../types/handover';
-import { formatDateId, formatHospitalDays } from '../utils/ews';
+import { calculateHospitalDuration, formatDateId } from '../utils/ews';
 import { maskMrn, maskPatientName } from '../utils/privacy';
 
 interface PendingActionsViewProps {
   beds: BedRecord[];
-  sessionDate: string;
+  realtimeNow: Date;
   privacyMasked?: boolean;
   onToggleTask: (bedNumber: number, taskText: string, markDone: boolean) => void;
   onAddTask: (bedNumber: number, taskText: string) => void;
@@ -22,7 +22,7 @@ interface PendingActionsViewProps {
 
 export const PendingActionsView: React.FC<PendingActionsViewProps> = ({
   beds,
-  sessionDate,
+  realtimeNow,
   privacyMasked = false,
   onToggleTask,
   onAddTask,
@@ -225,6 +225,7 @@ export const PendingActionsView: React.FC<PendingActionsViewProps> = ({
         <div className="space-y-3">
           {filteredBedsWithTasks.map((bed) => {
             const p = bed.patient!;
+            const stayDuration = calculateHospitalDuration(p.admittedDate, p.admittedAt, realtimeNow);
             return (
               <article
                 key={bed.bedNumber}
@@ -266,11 +267,19 @@ export const PendingActionsView: React.FC<PendingActionsViewProps> = ({
                     </h3>
                     <p className="text-xs text-slate-600 tabular-nums">
                       {p.diagnosis} · DPJP: {p.dpjp} · Masuk: {formatDateId(p.admittedDate)} (
-                      <span className="font-semibold text-teal-800">
-                        {formatHospitalDays(p.admittedDate, sessionDate)}
+                      <span className={`font-semibold ${stayDuration.isLongStayWarning ? 'text-red-700' : 'text-teal-800'}`}>
+                        {stayDuration.formattedDays}
                       </span>
+                      {' · '}
+                      <span className="font-mono">{stayDuration.formattedHours}</span>
                       )
                     </p>
+                    {stayDuration.isLongStayWarning && (
+                      <p className="mt-1 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-amber-50 border border-amber-300 text-[11px] font-semibold text-amber-900">
+                        <AlertTriangle className="w-3 h-3 text-amber-700 shrink-0" />
+                        <span>Peringatan: {stayDuration.formattedDays} (≥ 4 hari)</span>
+                      </p>
+                    )}
                   </div>
 
                   <button

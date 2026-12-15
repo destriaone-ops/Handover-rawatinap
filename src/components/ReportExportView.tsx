@@ -1,5 +1,6 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AlertTriangle,
   Check,
   Copy,
   Download,
@@ -21,9 +22,9 @@ import {
 import {
   buildWhatsAppHandoverReport,
   calculateEwsScore,
+  calculateHospitalDuration,
   computeDailyCensus,
   formatDateId,
-  formatHospitalDays,
   formatTimeId,
   getNextShiftLabel,
 } from '../utils/ews';
@@ -36,6 +37,8 @@ interface ReportExportViewProps {
   session: ShiftSession;
   history: HandoverArchiveEntry[];
   movements: PatientMovementEntry[];
+  realtimeNow: Date;
+  realtimeDate: string;
   privacyMasked?: boolean;
   canExport?: boolean;
   canBackupJson?: boolean;
@@ -54,6 +57,8 @@ export const ReportExportView: React.FC<ReportExportViewProps> = ({
   session,
   history,
   movements,
+  realtimeNow,
+  realtimeDate,
   privacyMasked = false,
   canExport = true,
   canBackupJson = false,
@@ -67,7 +72,15 @@ export const ReportExportView: React.FC<ReportExportViewProps> = ({
   onResetBlank,
 }) => {
   const [subTab, setSubTab] = useState<'summary' | 'history'>('summary');
-  const [censusDate, setCensusDate] = useState(session.date);
+  const [censusDate, setCensusDate] = useState(realtimeDate);
+  const [censusDateAutoSynced, setCensusDateAutoSynced] = useState(true);
+
+  useEffect(() => {
+    if (censusDateAutoSynced) {
+      setCensusDate(realtimeDate);
+    }
+  }, [censusDateAutoSynced, realtimeDate]);
+
   const [showManualForm, setShowManualForm] = useState(false);
   const [manualType, setManualType] = useState<PatientMovementType>('KRS');
   const [manualName, setManualName] = useState('');
@@ -84,14 +97,13 @@ export const ReportExportView: React.FC<ReportExportViewProps> = ({
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const occupiedBeds = beds.filter((b) => b.occupied && b.patient);
-  const reportText = buildWhatsAppHandoverReport(beds, session, movements);
   const dailyCensus = useMemo(
-    () => computeDailyCensus(beds, movements, censusDate || session.date),
-    [beds, movements, censusDate, session.date]
+    () => computeDailyCensus(beds, movements, censusDate || realtimeDate),
+    [beds, movements, censusDate, realtimeDate]
   );
   const shiftDayCensus = useMemo(
-    () => computeDailyCensus(beds, movements, session.date),
-    [beds, movements, session.date]
+    () => computeDailyCensus(beds, movements, realtimeDate),
+    [beds, movements, realtimeDate]
   );
 
   const handleManualSubmit = (e: React.FormEvent) => {
@@ -106,7 +118,7 @@ export const ReportExportView: React.FC<ReportExportViewProps> = ({
       onDischargeBed(matchedBed.bedNumber, noteText);
     } else {
       onAddMovement({
-        date: censusDate || session.date,
+        date: censusDate || realtimeDate,
         type: manualType,
         bedCode: matchedBed?.bedCode || 'Bed 1',
         roomLabel: matchedBed?.roomLabel || 'Sakura 1',
@@ -143,6 +155,7 @@ export const ReportExportView: React.FC<ReportExportViewProps> = ({
 
   const handleCopyWhatsApp = async () => {
     if (!(await authorize('WhatsApp Handover'))) return;
+    const reportText = buildWhatsAppHandoverReport(beds, session, movements, new Date());
     try {
       await navigator.clipboard.writeText(reportText);
       setCopied(true);
@@ -242,7 +255,7 @@ export const ReportExportView: React.FC<ReportExportViewProps> = ({
                   disabled={!canExport}
                   onClick={async () => {
                     if (await authorize('Excel Handover 33 Bed')) {
-                      exportHandoverToExcel(beds, session, movements);
+                      exportHandoverToExcel(beds, session, movements, new Date());
                     }
                   }}
                   className="min-h-[44px] px-4 py-2 rounded-xl bg-emerald-700 text-white text-xs font-semibold hover:bg-emerald-800 disabled:opacity-40 flex items-center gap-2 whitespace-nowrap cursor-pointer"
@@ -256,7 +269,7 @@ export const ReportExportView: React.FC<ReportExportViewProps> = ({
                   disabled={!canExport}
                   onClick={async () => {
                     if (await authorize('PDF Handover 33 Bed')) {
-                      exportHandoverToPdf(beds, session, movements);
+                      exportHandoverToPdf(beds, session, movements, new Date());
                     }
                   }}
                   className="min-h-[44px] px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 disabled:opacity-40 flex items-center gap-2 whitespace-nowrap cursor-pointer"
@@ -407,7 +420,10 @@ export const ReportExportView: React.FC<ReportExportViewProps> = ({
                 <input
                   type="date"
                   value={censusDate}
-                  onChange={(e) => setCensusDate(e.target.value)}
+                  onChange={(e) => {
+                    setCensusDateAutoSynced(e.target.value === realtimeDate);
+                    setCensusDate(e.target.value);
+                  }}
                   className="min-h-[40px] px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-mono focus:outline-none focus:border-teal-700"
                 />
                 {occupiedBeds.length > 0 && (
@@ -665,6 +681,11 @@ export const ReportExportView: React.FC<ReportExportViewProps> = ({
 
                     const p = bed.patient;
                     const ews = calculateEwsScore(p.vitals, p.consciousness);
+                    const stayDuration = calculateHospitalDuration(
+                      p.admittedDate,
+                      p.admittedAt,
+                      realtimeNow
+                    );
                     return (
                       <tr key={bed.bedNumber} className="print-break-inside-avoid align-top">
                         <td className="py-2.5 px-2.5 font-mono font-bold text-slate-900 whitespace-nowrap tabular-nums">
@@ -682,10 +703,18 @@ export const ReportExportView: React.FC<ReportExportViewProps> = ({
                           </span>
                           <span className="text-[11px] text-slate-600 block tabular-nums">
                             Masuk: {formatDateId(p.admittedDate)} ·{' '}
-                            <strong className="text-teal-800">
-                              {formatHospitalDays(p.admittedDate, session.date)}
+                            <strong className={stayDuration.isLongStayWarning ? 'text-red-700' : 'text-teal-800'}>
+                              {stayDuration.formattedDays}
                             </strong>
+                            {' · '}
+                            <span className="font-mono">{stayDuration.formattedHours}</span>
                           </span>
+                          {stayDuration.isLongStayWarning && (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 border border-amber-300 text-[11px] font-semibold text-amber-900">
+                              <AlertTriangle className="w-3 h-3 text-amber-700 shrink-0" />
+                              <span>Peringatan ≥ 4 hari</span>
+                            </span>
+                          )}
                           <span className="text-[11px] text-slate-700 block">
                             {p.diagnosis}
                           </span>

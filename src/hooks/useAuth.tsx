@@ -1,10 +1,12 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   EmailAuthProvider,
+  getRedirectResult,
   onAuthStateChanged,
   reauthenticateWithCredential,
   signInWithEmailAndPassword,
   signInWithPopup,
+  signInWithRedirect,
   signOut,
   updatePassword,
   User,
@@ -139,6 +141,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   });
   const [sessionNotice, setSessionNotice] = useState<string | null>(null);
   const [authError, setAuthError] = useState<string | null>(null);
+  const syncInFlightRef = useRef<Map<string, Promise<UserProfile | null>>>(new Map());
 
   const clearSessionNotice = useCallback(() => {
     setSessionNotice(null);
@@ -185,7 +188,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, []);
 
-  const syncOrCreateCloudUser = useCallback(async (fbUser: User): Promise<UserProfile | null> => {
+  const runSyncOrCreateCloudUser = useCallback(async (fbUser: User): Promise<UserProfile | null> => {
     const email = (fbUser.email || '').trim().toLowerCase();
     const isNursePassword = isPasswordNurseFirebaseUser(fbUser);
 
@@ -352,37 +355,111 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     };
   }, []);
 
+  const syncOrCreateCloudUser = useCallback(
+    (fbUser: User): Promise<UserProfile | null> => {
+      const existing = syncInFlightRef.current.get(fbUser.uid);
+      if (existing) return existing;
+      const promise = runSyncOrCreateCloudUser(fbUser).finally(() => {
+        if (syncInFlightRef.current.get(fbUser.uid) === promise) {
+          syncInFlightRef.current.delete(fbUser.uid);
+        }
+      });
+      syncInFlightRef.current.set(fbUser.uid, promise);
+      return promise;
+    },
+    [runSyncOrCreateCloudUser]
+  );
+
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (fbUser) => {
-      setLoadingStatus(true);
-      setAuthError(null);
-      setFirebaseUser(fbUser);
+    let active = true;
 
-      if (!fbUser) {
-        setCloudUser(null);
-        setStaffAccounts([]);
-        setActiveStaffIdSafe(null);
+    void getRedirectResult(auth)
+      .then((res) => {
+        if (!active || !res?.user) return;
         setStationOutFlag(false);
+        setActiveStaffIdSafe(null);
         setLockedSafe(false);
-        setAuthReady(true);
-        setLoadingStatus(false);
-        return;
-      }
+      })
+      .catch((err: unknown) => {
+        if (!active) return;
+        const code =
+          err && typeof err === 'object' && 'code' in err ? String((err as { code: unknown }).code) : '';
+        if (code === 'auth/unauthorized-domain') {
+          const host = typeof window !== 'undefined' ? window.location.hostname : 'domain ini';
+          setAuthError(
+            `Domain (${host}) belum didaftarkan di Firebase Console -> Authentication -> Settings -> Authorized domains.`
+          );
+        } else if (err instanceof Error && err.message) {
+          setAuthError(err.message);
+        }
+      });
 
-      try {
-        const profile = await syncOrCreateCloudUser(fbUser);
-        setCloudUser(profile);
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : 'Gagal memuat profil pengguna.';
-        setAuthError(msg);
-        setCloudUser(null);
-      } finally {
-        setAuthReady(true);
-        setLoadingStatus(false);
-      }
-    });
+    let unsubscribe: () => void = () => {};
+    try {
+      unsubscribe = onAuthStateChanged(
+        auth,
+        async (fbUser) => {
+          if (!active) return;
+          setLoadingStatus(true);
+          setAuthError(null);
+          setFirebaseUser(fbUser);
 
-    return () => unsubscribe();
+          if (!fbUser) {
+            setCloudUser(null);
+            setStaffAccounts([]);
+            setActiveStaffIdSafe(null);
+            setStationOutFlag(false);
+            setLockedSafe(false);
+            setAuthReady(true);
+            setLoadingStatus(false);
+            return;
+          }
+
+          try {
+            const profile = await syncOrCreateCloudUser(fbUser);
+            if (active) {
+              setCloudUser(profile);
+            }
+          } catch (err) {
+            if (active) {
+              let msg = 'Gagal memuat profil pengguna dari Cloud.';
+              if (err instanceof Error && err.message) {
+                try {
+                  const parsed = JSON.parse(err.message) as { error?: string; path?: string };
+                  msg = parsed?.error
+                    ? `Akses profil (${parsed.path || 'Firestore'}): ${parsed.error}`
+                    : err.message;
+                } catch {
+                  msg = err.message;
+                }
+              }
+              setAuthError(msg);
+              setCloudUser(null);
+            }
+          } finally {
+            if (active) {
+              setAuthReady(true);
+              setLoadingStatus(false);
+            }
+          }
+        },
+        (err) => {
+          if (!active) return;
+          setAuthError(err instanceof Error ? err.message : 'Gagal memeriksa status sesi login.');
+          setAuthReady(true);
+          setLoadingStatus(false);
+        }
+      );
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : 'Inisialisasi autentikasi gagal.');
+      setAuthReady(true);
+      setLoadingStatus(false);
+    }
+
+    return () => {
+      active = false;
+      unsubscribe();
+    };
   }, [setActiveStaffIdSafe, setLockedSafe, setStationOutFlag, syncOrCreateCloudUser]);
 
   // Listen to cloudUser profile changes in real time
@@ -412,7 +489,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       },
       (error) => {
         if (!isNursePassword) {
-          handleFirestoreError(error, OperationType.GET, userPath);
+          try {
+            handleFirestoreError(error, OperationType.GET, userPath);
+          } catch (err) {
+            const raw = err instanceof Error ? err.message : String(error);
+            try {
+              const parsed = JSON.parse(raw) as { error?: string };
+              setAuthError(parsed?.error || 'Gagal membaca profil akun dari cloud.');
+            } catch {
+              setAuthError(raw);
+            }
+            setLoadingStatus(false);
+            setAuthReady(true);
+          }
         }
       }
     );
@@ -548,7 +637,42 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setCloudUser(profile);
       }
       return { ok: true };
-    } catch (err) {
+    } catch (err: unknown) {
+      const code =
+        err && typeof err === 'object' && 'code' in err ? String((err as { code: unknown }).code) : '';
+      if (code === 'auth/popup-blocked') {
+        try {
+          await signInWithRedirect(auth, googleProvider);
+          return { ok: true };
+        } catch (redirErr) {
+          return {
+            ok: false,
+            error:
+              redirErr instanceof Error
+                ? redirErr.message
+                : 'Popup login diblokir oleh browser.',
+          };
+        }
+      }
+      if (code === 'auth/unauthorized-domain') {
+        const host = typeof window !== 'undefined' ? window.location.hostname : 'domain ini';
+        return {
+          ok: false,
+          error: `Domain (${host}) belum diizinkan di Firebase Console -> Authentication -> Settings -> Authorized domains. Tambahkan domain Vercel Anda terlebih dahulu.`,
+        };
+      }
+      if (code === 'auth/network-request-failed') {
+        return {
+          ok: false,
+          error: 'Koneksi ke server login Google gagal. Periksa jaringan internet Anda.',
+        };
+      }
+      if (code === 'auth/web-storage-unsupported') {
+        return {
+          ok: false,
+          error: 'Browser memblokir cookie/storage untuk login. Izinkan penyimpanan situs lalu coba lagi.',
+        };
+      }
       const message =
         err instanceof Error && err.message.includes('popup-closed-by-user')
           ? 'Jendela login Google ditutup sebelum selesai.'

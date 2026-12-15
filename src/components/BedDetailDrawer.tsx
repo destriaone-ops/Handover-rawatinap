@@ -21,17 +21,27 @@ import {
 } from '../types/handover';
 import {
   calculateEwsScore,
+  calculateHospitalDuration,
+  combineLocalDateAndTimeToIso,
   formatDateId,
-  formatHospitalDays,
   formatTimeId,
+  getTimeInputFromIso,
   validateSbarCompleteness,
 } from '../utils/ews';
 import { createDefaultPatientData } from '../utils/wardStructure';
 import { DoctorAutocompleteInput } from './DoctorAutocompleteInput';
 
+function clonePatientData(patient: PatientData): PatientData {
+  if (typeof structuredClone === 'function') {
+    return structuredClone(patient);
+  }
+  return JSON.parse(JSON.stringify(patient)) as PatientData;
+}
+
 interface BedDetailDrawerProps {
   bed: BedRecord;
-  sessionDate: string;
+  realtimeNow: Date;
+  realtimeDate: string;
   emptyBeds: BedRecord[];
   masterDoctors: MasterDoctor[];
   nurseTeamLabel?: string;
@@ -46,7 +56,8 @@ interface BedDetailDrawerProps {
 
 export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
   bed,
-  sessionDate,
+  realtimeNow,
+  realtimeDate,
   emptyBeds,
   masterDoctors,
   nurseTeamLabel,
@@ -59,7 +70,7 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
   onTransfer,
 }) => {
   const [draft, setDraftState] = useState<PatientData>(() =>
-    bed.patient ? structuredClone(bed.patient) : createDefaultPatientData(sessionDate)
+    bed.patient ? clonePatientData(bed.patient) : createDefaultPatientData(realtimeDate)
   );
   const [receiverNote, setReceiverNoteState] = useState(bed.handover.receiverNote || '');
   const [newTaskText, setNewTaskText] = useState('');
@@ -164,8 +175,8 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
       dirtyRef.current = false;
       hasAdmittedRef.current = bed.occupied;
       const initial = bed.patient
-        ? structuredClone(bed.patient)
-        : createDefaultPatientData(sessionDate);
+        ? clonePatientData(bed.patient)
+        : createDefaultPatientData(realtimeDate);
       draftRef.current = initial;
       setDraftState(initial);
       const initialNote = bed.handover.receiverNote || '';
@@ -181,11 +192,41 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
     } else if (bed.occupied) {
       bedNumberRef.current = bed.bedNumber;
       hasAdmittedRef.current = true;
+      // Sync automatic visite uncheck on midnight date rollover without overwriting unsaved edits
+      if (bed.patient && !dirtyRef.current) {
+        const ext = bed.patient;
+        const curr = draftRef.current;
+        const dpjpCleared = curr.dpjpVisited && !ext.dpjpVisited;
+        const anyConsCleared = (curr.consultants || []).some((c) => {
+          if (!c.visited) return false;
+          const match = (ext.consultants || []).find(
+            (ec) => ec.name === c.name && ec.type === c.type
+          );
+          return match && !match.visited;
+        });
+        if (dpjpCleared || anyConsCleared) {
+          const synced: PatientData = {
+            ...curr,
+            dpjpVisited: ext.dpjpVisited,
+            dpjpVisitedAt: ext.dpjpVisitedAt,
+            consultants: (curr.consultants || []).map((c) => {
+              const match = (ext.consultants || []).find(
+                (ec) => ec.name === c.name && ec.type === c.type
+              );
+              return match && !match.visited
+                ? { ...c, visited: false, visitedAt: undefined }
+                : c;
+            }),
+          };
+          draftRef.current = synced;
+          setDraftState(synced);
+        }
+      }
     }
 
     prevBedNumRef.current = bed.bedNumber;
     prevOccupiedRef.current = bed.occupied;
-  }, [bed.bedNumber, bed.occupied, bed.patient, bed.handover.receiverNote, emptyBeds, sessionDate, commitNow]);
+  }, [bed.bedNumber, bed.occupied, bed.patient, bed.handover.receiverNote, emptyBeds, realtimeDate, commitNow]);
 
   useEffect(() => {
     const handleVisibility = () => {
@@ -216,6 +257,11 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
 
   const ews = calculateEwsScore(draft.vitals, draft.consciousness);
   const sbarCheck = validateSbarCompleteness(draft);
+  const stayDuration = calculateHospitalDuration(
+    draft.admittedDate,
+    draft.admittedAt,
+    realtimeNow
+  );
 
   const handleAddConsultant = () => {
     const clean = newConsultantText.trim();
@@ -340,8 +386,12 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
                 EWS {ews.score} ({ews.riskLabel})
               </span>
               <span aria-hidden="true">·</span>
-              <span className="font-semibold text-teal-800 tabular-nums">
-                Masuk {formatDateId(draft.admittedDate)} ({formatHospitalDays(draft.admittedDate, sessionDate)})
+              <span
+                className={`font-semibold tabular-nums ${
+                  stayDuration.isLongStayWarning ? 'text-red-700' : 'text-teal-800'
+                }`}
+              >
+                Masuk {formatDateId(draft.admittedDate)} ({stayDuration.formattedDays} · {stayDuration.formattedHours})
               </span>
             </div>
             <h2
@@ -396,6 +446,20 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
                   </li>
                 )}
               </ul>
+            </div>
+          )}
+
+          {stayDuration.isLongStayWarning && (
+            <div className="p-3 rounded-xl bg-amber-50 border border-amber-300 flex items-start gap-2.5 text-xs text-amber-900">
+              <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" aria-hidden="true" />
+              <div>
+                <span className="font-bold">
+                  Peringatan Lama Rawat ({stayDuration.formattedDays} · {stayDuration.formattedHours}):{' '}
+                </span>
+                <span>
+                  Pasien sudah menjalani hari rawat ke-{stayDuration.days} (≥ 4 hari) menurut waktu realtime. Evaluasi rencana klinis &amp; pemulangan.
+                </span>
+              </div>
             </div>
           )}
 
@@ -472,26 +536,62 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
                 </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-medium text-slate-600 mb-1">
-                  Tanggal Masuk
-                </label>
-                <input
-                  type="date"
-                  value={draft.admittedDate}
-                  onChange={(e) =>
-                    setDraft({ ...draft, admittedDate: e.target.value })
-                  }
-                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:border-teal-700"
-                />
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="block text-xs font-medium text-slate-600 mb-1">
+                    Tanggal Masuk
+                  </label>
+                  <input
+                    type="date"
+                    value={draft.admittedDate}
+                    onChange={(e) => {
+                      const nextDate = e.target.value;
+                      const currentTime = getTimeInputFromIso(draft.admittedAt);
+                      setDraft({
+                        ...draft,
+                        admittedDate: nextDate,
+                        admittedAt: combineLocalDateAndTimeToIso(nextDate, currentTime),
+                      });
+                    }}
+                    className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:border-teal-700"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-600 mb-1">
+                    Jam Masuk
+                  </label>
+                  <input
+                    type="time"
+                    value={getTimeInputFromIso(draft.admittedAt)}
+                    onChange={(e) =>
+                      setDraft({
+                        ...draft,
+                        admittedAt: combineLocalDateAndTimeToIso(
+                          draft.admittedDate,
+                          e.target.value
+                        ),
+                      })
+                    }
+                    className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:border-teal-700"
+                  />
+                </div>
               </div>
 
               <div>
                 <label className="block text-xs font-medium text-slate-600 mb-1">
-                  Lama Rawat (Otomatis s/d {formatDateId(sessionDate)})
+                  Lama Rawat &amp; Jam Rawat (Realtime s/d {formatDateId(realtimeDate)})
                 </label>
-                <div className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold text-teal-800 flex items-center tabular-nums">
-                  {formatHospitalDays(draft.admittedDate, sessionDate)}
+                <div
+                  className={`w-full min-h-[44px] px-3 py-2 rounded-xl border text-sm font-semibold flex items-center justify-between gap-2 tabular-nums ${
+                    stayDuration.isLongStayWarning
+                      ? 'border-amber-300 bg-amber-50 text-red-700'
+                      : 'border-slate-200 bg-slate-50 text-teal-800'
+                  }`}
+                >
+                  <span>{stayDuration.formattedDays}</span>
+                  <span className="font-mono text-xs text-slate-700">
+                    {stayDuration.formattedHours}
+                  </span>
                 </div>
               </div>
 

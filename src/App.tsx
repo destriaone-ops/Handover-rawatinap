@@ -25,11 +25,13 @@ import { ReportExportView } from './components/ReportExportView';
 import { ScreenLockOverlay } from './components/ScreenLockOverlay';
 import { SecurityAdminView } from './components/SecurityAdminView';
 import { useAuth } from './hooks/useAuth';
+import { useRealtimeClock } from './hooks/useRealtimeClock';
 import { useWardStore } from './hooks/useWardStore';
 import { AppView, BedFilter, BedRecord, RoomType, TeamZone } from './types/handover';
-import { computeDailyCensus, getNextShiftLabel } from './utils/ews';
+import { computeDailyCensus, formatDateId, getNextShiftLabel } from './utils/ews';
 
 export default function App() {
+  const { now: realtimeNow, realtimeDate, realtimeTime } = useRealtimeClock();
   const {
     firebaseUser,
     cloudUser,
@@ -75,7 +77,7 @@ export default function App() {
     updateMasterDoctor,
     toggleMasterDoctorStatus,
     syncMemberUidsAcrossWard,
-  } = useWardStore({ firebaseUser, user, cloudUser, recordAuditEvent });
+  } = useWardStore({ firebaseUser, user, cloudUser, realtimeDate, recordAuditEvent });
 
   const [activeView, setActiveView] = useState<AppView>('board');
   const [privacyMasked, setPrivacyMasked] = useState(false);
@@ -192,8 +194,8 @@ export default function App() {
   }, [beds]);
 
   const dailyCensus = useMemo(
-    () => computeDailyCensus(beds, movements, session.date),
-    [beds, movements, session.date]
+    () => computeDailyCensus(beds, movements, realtimeDate),
+    [beds, movements, realtimeDate]
   );
 
   const filteredBeds = useMemo(() => {
@@ -458,7 +460,10 @@ export default function App() {
               Serah Terima Keperawatan (SBAR) — Sakura 1–10 (30 Bed) & Sakura 11–13 (3 Bed)
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 mt-0.5 leading-relaxed">
-              Sif {session.shift} · {session.date} · Kashift:{' '}
+              <span className="font-mono font-semibold text-teal-800 tabular-nums">
+                Realtime: {formatDateId(realtimeDate)} · {realtimeTime}
+              </span>{' '}
+              · Sif {session.shift} ({session.date}) · Kashift:{' '}
               <span className="text-slate-700 font-medium">
                 {session.kashift || 'Belum diisi'}
               </span>{' '}
@@ -718,7 +723,7 @@ export default function App() {
                         <BedCard
                           key={bed.bedNumber}
                           bed={bed}
-                          sessionDate={session.date}
+                          realtimeNow={realtimeNow}
                           privacyMasked={privacyMasked}
                           isSelected={selectedBedNumber === bed.bedNumber}
                           onSelect={(b) => setSelectedBedNumber(b.bedNumber)}
@@ -743,7 +748,7 @@ export default function App() {
         {activeView === 'tasks' && (
           <PendingActionsView
             beds={beds}
-            sessionDate={session.date}
+            realtimeNow={realtimeNow}
             privacyMasked={privacyMasked}
             onToggleTask={togglePatientTask}
             onAddTask={addPendingTask}
@@ -756,6 +761,8 @@ export default function App() {
             beds={beds}
             session={session}
             movements={movements}
+            realtimeNow={realtimeNow}
+            realtimeDate={realtimeDate}
             onUpdateSession={updateSession}
             onToggleVerify={toggleBedVerification}
             onToggleTask={togglePatientTask}
@@ -770,6 +777,7 @@ export default function App() {
           <DoctorSheetsView
             beds={beds}
             session={session}
+            realtimeNow={realtimeNow}
             masterDoctors={masterDoctors}
             isOwner={user.role === 'owner'}
             privacyMasked={privacyMasked}
@@ -790,6 +798,8 @@ export default function App() {
             session={session}
             history={history}
             movements={movements}
+            realtimeNow={realtimeNow}
+            realtimeDate={realtimeDate}
             privacyMasked={privacyMasked}
             canExport={canExport}
             canBackupJson={canBackupJson}
@@ -850,7 +860,8 @@ export default function App() {
       {selectedBed && (
         <BedDetailDrawer
           bed={selectedBed}
-          sessionDate={session.date}
+          realtimeNow={realtimeNow}
+          realtimeDate={realtimeDate}
           emptyBeds={emptyBeds}
           masterDoctors={masterDoctors}
           nurseTeamLabel={
@@ -882,7 +893,9 @@ export default function App() {
         <KrsModal
           occupiedBeds={occupiedBeds}
           initialBedNumber={krsModalState.initialBedNumber}
-          sessionDate={session.date}
+          realtimeNow={realtimeNow}
+          realtimeDate={realtimeDate}
+          realtimeTime={realtimeTime}
           onClose={() => setKrsModalState({ open: false })}
           onConfirmKrs={(bedNum, reason) => {
             dischargeBed(bedNum, reason);

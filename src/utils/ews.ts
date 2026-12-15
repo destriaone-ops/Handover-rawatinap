@@ -100,6 +100,52 @@ export function formatDateId(dateString?: string): string {
   }
 }
 
+export function getRealtimeLocalDate(now: Date = new Date()): string {
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+export function getLocalDateFromIso(iso?: string): string | null {
+  if (!iso || typeof iso !== 'string') return null;
+  const trimmed = iso.trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return trimmed;
+  const dt = new Date(trimmed);
+  if (isNaN(dt.getTime())) return null;
+  return getRealtimeLocalDate(dt);
+}
+
+export function getTimeInputFromIso(iso?: string): string {
+  if (!iso || typeof iso !== 'string') return '00:00';
+  const dt = new Date(iso);
+  if (isNaN(dt.getTime())) return '00:00';
+  return `${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
+}
+
+export function combineLocalDateAndTimeToIso(
+  dateStr?: string,
+  timeStr: string = '00:00'
+): string | undefined {
+  if (!dateStr) return undefined;
+  const dMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr.trim());
+  if (!dMatch) return undefined;
+  const tMatch = /^(\d{2}):(\d{2})$/.exec((timeStr || '00:00').trim());
+  const hh = tMatch ? Number(tMatch[1]) : 0;
+  const mm = tMatch ? Number(tMatch[2]) : 0;
+  const dt = new Date(
+    Number(dMatch[1]),
+    Number(dMatch[2]) - 1,
+    Number(dMatch[3]),
+    hh,
+    mm,
+    0,
+    0
+  );
+  if (isNaN(dt.getTime())) return undefined;
+  return dt.toISOString();
+}
+
 export function calculateHospitalDays(
   admittedDate?: string,
   referenceDate?: string
@@ -108,7 +154,7 @@ export function calculateHospitalDays(
   const admitMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(admittedDate.trim());
   if (!admitMatch) return null;
 
-  const refStr = referenceDate || new Date().toLocaleDateString('en-CA');
+  const refStr = referenceDate || getRealtimeLocalDate();
   const refMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(refStr.trim());
   if (!refMatch) return null;
 
@@ -136,6 +182,89 @@ export function formatHospitalDays(
   if (days === null) return 'Hari Rawat -';
   if (days === 0) return 'Hari Rawat 0';
   return `Hari Rawat ke-${days}`;
+}
+
+export interface HospitalDurationInfo {
+  days: number | null;
+  totalHours: number | null;
+  remainingMinutes: number | null;
+  formattedDays: string;
+  formattedHours: string;
+  isLongStayWarning: boolean;
+}
+
+export function calculateHospitalDuration(
+  admittedDate?: string,
+  admittedAt?: string,
+  now: Date = new Date()
+): HospitalDurationInfo {
+  const refDate = getRealtimeLocalDate(now);
+  const days = calculateHospitalDays(admittedDate, refDate);
+  const formattedDays = formatHospitalDays(admittedDate, refDate);
+  const isLongStayWarning = days !== null && days >= 4;
+
+  let startMs: number | null = null;
+  const admitDateClean = admittedDate?.trim();
+  const admitMatch = admitDateClean
+    ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(admitDateClean)
+    : null;
+
+  if (admittedAt) {
+    const parsed = new Date(admittedAt);
+    if (!isNaN(parsed.getTime())) {
+      const parsedLocalDate = getRealtimeLocalDate(parsed);
+      if (!admitMatch || parsedLocalDate === admitDateClean) {
+        startMs = parsed.getTime();
+      } else {
+        startMs = new Date(
+          Number(admitMatch[1]),
+          Number(admitMatch[2]) - 1,
+          Number(admitMatch[3]),
+          parsed.getHours(),
+          parsed.getMinutes(),
+          parsed.getSeconds(),
+          0
+        ).getTime();
+      }
+    }
+  }
+
+  if (startMs === null && admitMatch) {
+    startMs = new Date(
+      Number(admitMatch[1]),
+      Number(admitMatch[2]) - 1,
+      Number(admitMatch[3]),
+      0,
+      0,
+      0,
+      0
+    ).getTime();
+  }
+
+  if (startMs === null) {
+    return {
+      days,
+      totalHours: null,
+      remainingMinutes: null,
+      formattedDays,
+      formattedHours: '-',
+      isLongStayWarning,
+    };
+  }
+
+  const diffMs = Math.max(0, now.getTime() - startMs);
+  const totalMinutes = Math.floor(diffMs / 60000);
+  const totalHours = Math.floor(totalMinutes / 60);
+  const remainingMinutes = totalMinutes % 60;
+
+  return {
+    days,
+    totalHours,
+    remainingMinutes,
+    formattedDays,
+    formattedHours: `${totalHours} jam ${String(remainingMinutes).padStart(2, '0')} mnt`,
+    isLongStayWarning,
+  };
 }
 
 export interface DailyCensusItem {
@@ -250,8 +379,10 @@ export function computeDailyCensus(
 export function buildWhatsAppHandoverReport(
   beds: BedRecord[],
   session: ShiftSession,
-  movements: PatientMovementEntry[] = []
+  movements: PatientMovementEntry[] = [],
+  now: Date = new Date()
 ): string {
+  const realtimeDate = getRealtimeLocalDate(now);
   const occupiedBeds = beds.filter((b) => b.occupied && b.patient);
   const criticalBeds = occupiedBeds.filter((b) => b.patient?.acuity === 'Kritis');
   const obsBeds = occupiedBeds.filter((b) => b.patient?.acuity === 'Observasi');
@@ -260,7 +391,7 @@ export function buildWhatsAppHandoverReport(
     (sum, b) => sum + (b.patient?.sbar.pendingTasks.length || 0),
     0
   );
-  const census = computeDailyCensus(beds, movements, session.date);
+  const census = computeDailyCensus(beds, movements, realtimeDate);
   const netStr = census.netChange > 0 ? `+${census.netChange}` : `${census.netChange}`;
 
   const nextShift = getNextShiftLabel(session.shift);
@@ -304,11 +435,13 @@ export function buildWhatsAppHandoverReport(
             .join('; ')}`
         : '';
 
+    const duration = calculateHospitalDuration(p.admittedDate, p.admittedAt, now);
+    const stayWarn = duration.isLongStayWarning ? ' [PERINGATAN: ≥ 4 HARI]' : '';
     lines.push(
       `*${bed.roomLabel} (${bed.bedCode})* — *${p.name}* (${p.age}th/${p.gender}) | RM: ${p.mrn}`
     );
     lines.push(
-      `Masuk: ${formatDateId(p.admittedDate)} (${formatHospitalDays(p.admittedDate, session.date)}) | Status: ${p.acuity} (EWS ${ews.score})`
+      `Masuk: ${formatDateId(p.admittedDate)} (${duration.formattedDays} · ${duration.formattedHours}${stayWarn}) | Status: ${p.acuity} (EWS ${ews.score})`
     );
     lines.push(
       `Dx: ${p.diagnosis} | DPJP: ${p.dpjp} (${dpjpStatus})${konsulanStr}`
@@ -447,7 +580,8 @@ export function getPatientTherapySummary(p: PatientData): string {
 
 export function buildDoctorSheetWhatsApp(
   group: DoctorSheetGroup,
-  session?: ShiftSession
+  _session?: ShiftSession,
+  now: Date = new Date()
 ): string {
   const blocks = group.entries.map(({ bed, role }, index) => {
     const p = bed.patient!;
@@ -456,15 +590,16 @@ export function buildDoctorSheetWhatsApp(
       (p.vitals.oxygenSupport ? 'O2 Terpasang' : 'Udara Ruangan');
     const roleLabel = role === 'DPJP' ? 'DPJP Utama' : role;
     const therapyLines = getPatientTherapyLines(p);
-    const hospitalDaysStr = formatHospitalDays(p.admittedDate, session?.date);
+    const duration = calculateHospitalDuration(p.admittedDate, p.admittedAt, now);
     const admittedStr = formatDateId(p.admittedDate);
+    const stayWarn = duration.isLongStayWarning ? ' [PERINGATAN: ≥ 4 HARI]' : '';
 
     return [
       `*${index + 1}. ${bed.roomLabel} · ${bed.bedCode}* (${roleLabel})`,
       `Nama Pasien: *${p.name}*`,
       `No. RM: ${p.mrn}`,
       `Diagnosa: ${cleanSingleLine(p.diagnosis)}`,
-      `Hari Rawat: ${hospitalDaysStr} (Masuk: ${admittedStr})`,
+      `Lama Rawat: ${duration.formattedDays} · ${duration.formattedHours}${stayWarn} (Masuk: ${admittedStr})`,
       ``,
       `*TTV Terakhir:*`,
       `• TD: ${p.vitals.systolic}/${p.vitals.diastolic} mmHg | Nadi: ${p.vitals.heartRate} x/mnt | RR: ${p.vitals.respRate} x/mnt`,

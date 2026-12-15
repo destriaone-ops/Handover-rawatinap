@@ -69,7 +69,9 @@ export function createBlankWard33(): BedRecord[] {
 }
 
 export function createDefaultPatientData(admittedDate: string): PatientData {
-  const now = new Date().toISOString();
+  const nowDate = new Date();
+  const now = nowDate.toISOString();
+  const localToday = `${nowDate.getFullYear()}-${String(nowDate.getMonth() + 1).padStart(2, '0')}-${String(nowDate.getDate()).padStart(2, '0')}`;
   return {
     name: '',
     mrn: '',
@@ -79,7 +81,8 @@ export function createDefaultPatientData(admittedDate: string): PatientData {
     dpjp: '',
     dpjpVisited: false,
     consultants: [],
-    admittedDate: admittedDate || new Date().toLocaleDateString('en-CA'),
+    admittedDate: admittedDate || localToday,
+    admittedAt: now,
     consciousness: 'Compos Mentis',
     acuity: 'Stabil',
     vitals: {

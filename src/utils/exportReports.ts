@@ -4,22 +4,24 @@ import autoTable from 'jspdf-autotable';
 import { BedRecord, PatientMovementEntry, ShiftSession } from '../types/handover';
 import {
   calculateEwsScore,
-  calculateHospitalDays,
+  calculateHospitalDuration,
   computeDailyCensus,
   DoctorSheetGroup,
   formatDateId,
-  formatHospitalDays,
   getNextShiftLabel,
+  getRealtimeLocalDate,
 } from './ews';
 
 function buildHandoverExcelWorkbook(
   beds: BedRecord[],
   session: ShiftSession,
-  movements: PatientMovementEntry[]
+  movements: PatientMovementEntry[],
+  now: Date = new Date()
 ): { wb: XLSX.WorkBook; filename: string } {
   const wb = XLSX.utils.book_new();
   const occupied = beds.filter((b) => b.occupied && b.patient);
-  const census = computeDailyCensus(beds, movements, session.date);
+  const realtimeDate = getRealtimeLocalDate(now);
+  const census = computeDailyCensus(beds, movements, realtimeDate);
 
   const nextShift = getNextShiftLabel(session.shift);
 
@@ -58,6 +60,7 @@ function buildHandoverExcelWorkbook(
     'Umur / JK',
     'Tanggal Masuk',
     'Hari Rawat',
+    'Jam Rawat',
     'Diagnosa Medis',
     'Dokter DPJP',
     'Visite DPJP',
@@ -112,18 +115,20 @@ function buildHandoverExcelWorkbook(
         '-',
         '-',
         '-',
+        '-',
       ];
     }
 
     const p = bed.patient;
     const ews = calculateEwsScore(p.vitals, p.consciousness);
-    const days = calculateHospitalDays(p.admittedDate, session.date);
+    const duration = calculateHospitalDuration(p.admittedDate, p.admittedAt, now);
     const konsulanStr =
       (p.consultants || [])
         .map((c) => `${c.type}: ${c.name} (${c.visited ? 'Sudah Visite' : 'Belum Visite'})`)
         .join('; ') || '-';
 
     const alerts: string[] = [];
+    if (duration.isLongStayWarning) alerts.push(`PERINGATAN: Hari Rawat ke-${duration.days} (>= 4 hari)`);
     if (p.safety.hasAllergy) alerts.push(`Alergi: ${p.safety.allergyNote}`);
     if (p.safety.fallRisk === 'Tinggi') alerts.push('Risiko Jatuh Tinggi');
     if (p.safety.npoStatus) alerts.push('Puasa (NPO)');
@@ -139,7 +144,8 @@ function buildHandoverExcelWorkbook(
       p.mrn,
       `${p.age} th / ${p.gender}`,
       formatDateId(p.admittedDate),
-      days !== null ? `Hari ke-${days}` : '-',
+      duration.days !== null ? `Hari ke-${duration.days}${duration.isLongStayWarning ? ' (>= 4 hari!)' : ''}` : '-',
+      duration.formattedHours,
       p.diagnosis,
       p.dpjp,
       p.dpjpVisited ? 'Sudah Visite' : 'Belum Visite',
@@ -173,7 +179,8 @@ function buildHandoverExcelWorkbook(
     { wch: 12 },
     { wch: 11 },
     { wch: 14 },
-    { wch: 12 },
+    { wch: 18 },
+    { wch: 16 },
     { wch: 30 },
     { wch: 24 },
     { wch: 14 },
@@ -224,7 +231,7 @@ function buildHandoverExcelWorkbook(
 
   // Sheet 4: Rekap MRS & KRS Harian
   const movementRows: Array<Array<string | number>> = [
-    ['REKAP HARIAN PASIEN MRS & KRS', `Tanggal: ${formatDateId(session.date)}`],
+    ['REKAP HARIAN PASIEN MRS & KRS', `Tanggal: ${formatDateId(realtimeDate)}`],
     ['Total MRS Hari Ini', census.mrsCount, 'Total KRS Hari Ini', census.krsCount, 'Selisih Bersih', census.netChange],
     [],
     ['Jenis', 'Tanggal', 'Ruang', 'Bed', 'Nama Pasien', 'No. RM', 'Keterangan / Status Keluar', 'Sif'],
@@ -232,7 +239,7 @@ function buildHandoverExcelWorkbook(
   for (const item of census.mrsList) {
     movementRows.push([
       'MRS (Masuk)',
-      session.date,
+      realtimeDate,
       item.roomLabel,
       item.bedCode,
       item.patientName,
@@ -244,7 +251,7 @@ function buildHandoverExcelWorkbook(
   for (const item of census.krsList) {
     movementRows.push([
       'KRS (Keluar)',
-      session.date,
+      realtimeDate,
       item.roomLabel,
       item.bedCode,
       item.patientName,
@@ -273,18 +280,20 @@ function buildHandoverExcelWorkbook(
 export function exportHandoverToExcel(
   beds: BedRecord[],
   session: ShiftSession,
-  movements: PatientMovementEntry[]
+  movements: PatientMovementEntry[],
+  now: Date = new Date()
 ): void {
-  const { wb, filename } = buildHandoverExcelWorkbook(beds, session, movements);
+  const { wb, filename } = buildHandoverExcelWorkbook(beds, session, movements, now);
   XLSX.writeFile(wb, filename);
 }
 
 export function createHandoverExcelBlob(
   beds: BedRecord[],
   session: ShiftSession,
-  movements: PatientMovementEntry[]
+  movements: PatientMovementEntry[],
+  now: Date = new Date()
 ): { blob: Blob; filename: string } {
-  const { wb, filename } = buildHandoverExcelWorkbook(beds, session, movements);
+  const { wb, filename } = buildHandoverExcelWorkbook(beds, session, movements, now);
   const out = XLSX.write(wb, { bookType: 'xlsx', type: 'array' }) as ArrayBuffer;
   return {
     blob: new Blob([out], {
@@ -297,7 +306,8 @@ export function createHandoverExcelBlob(
 function buildHandoverPdfDocument(
   beds: BedRecord[],
   session: ShiftSession,
-  movements: PatientMovementEntry[]
+  movements: PatientMovementEntry[],
+  now: Date = new Date()
 ): { doc: jsPDF; filename: string } {
   const doc = new jsPDF({
     orientation: 'landscape',
@@ -306,7 +316,8 @@ function buildHandoverPdfDocument(
   });
 
   const occupied = beds.filter((b) => b.occupied && b.patient);
-  const census = computeDailyCensus(beds, movements, session.date);
+  const realtimeDate = getRealtimeLocalDate(now);
+  const census = computeDailyCensus(beds, movements, realtimeDate);
   const verifiedCount = occupied.filter((b) => b.handover.verified).length;
 
   const nextShift = getNextShiftLabel(session.shift);
@@ -357,6 +368,7 @@ function buildHandoverPdfDocument(
 
     const p = bed.patient;
     const ews = calculateEwsScore(p.vitals, p.consciousness);
+    const duration = calculateHospitalDuration(p.admittedDate, p.admittedAt, now);
     const konsulanLines = (p.consultants || []).map(
       (c) => `${c.type}: ${c.name} (${c.visited ? 'Sudah Visite' : 'Belum'})`
     );
@@ -365,7 +377,8 @@ function buildHandoverPdfDocument(
       p.name,
       `${p.mrn} · ${p.age}th/${p.gender}`,
       `Masuk: ${formatDateId(p.admittedDate)}`,
-      formatHospitalDays(p.admittedDate, session.date),
+      `${duration.formattedDays} · ${duration.formattedHours}`,
+      ...(duration.isLongStayWarning ? ['PERINGATAN: >= 4 HARI'] : []),
     ].join('\n');
 
     const doctorCell = [
@@ -449,7 +462,7 @@ function buildHandoverPdfDocument(
     doc.setFontSize(10);
     doc.setFont('helvetica', 'bold');
     doc.text(
-      `Rekap Harian Pasien MRS (${census.mrsCount}) & KRS (${census.krsCount}) — ${formatDateId(session.date)}`,
+      `Rekap Harian Pasien MRS (${census.mrsCount}) & KRS (${census.krsCount}) — ${formatDateId(realtimeDate)}`,
       14,
       nextY
     );
@@ -502,18 +515,20 @@ function buildHandoverPdfDocument(
 export function exportHandoverToPdf(
   beds: BedRecord[],
   session: ShiftSession,
-  movements: PatientMovementEntry[]
+  movements: PatientMovementEntry[],
+  now: Date = new Date()
 ): void {
-  const { doc, filename } = buildHandoverPdfDocument(beds, session, movements);
+  const { doc, filename } = buildHandoverPdfDocument(beds, session, movements, now);
   doc.save(filename);
 }
 
 export function createHandoverPdfBlob(
   beds: BedRecord[],
   session: ShiftSession,
-  movements: PatientMovementEntry[]
+  movements: PatientMovementEntry[],
+  now: Date = new Date()
 ): { blob: Blob; filename: string } {
-  const { doc, filename } = buildHandoverPdfDocument(beds, session, movements);
+  const { doc, filename } = buildHandoverPdfDocument(beds, session, movements, now);
   return {
     blob: doc.output('blob'),
     filename,
@@ -522,7 +537,8 @@ export function createHandoverPdfBlob(
 
 export function exportDoctorSheetsToExcel(
   groups: DoctorSheetGroup[],
-  session: ShiftSession
+  session: ShiftSession,
+  now: Date = new Date()
 ): void {
   const wb = XLSX.utils.book_new();
   const rows: Array<Array<string | number>> = [
@@ -536,6 +552,7 @@ export function exportDoctorSheetsToExcel(
       'No. RM',
       'Tgl Masuk',
       'Hari Rawat',
+      'Jam Rawat',
       'Diagnosa Medis',
       'Kegawatan',
       'Skor EWS',
@@ -549,6 +566,7 @@ export function exportDoctorSheetsToExcel(
     for (const { bed, role, visited } of g.entries) {
       const p = bed.patient!;
       const ews = calculateEwsScore(p.vitals, p.consciousness);
+      const duration = calculateHospitalDuration(p.admittedDate, p.admittedAt, now);
       rows.push([
         g.doctorName,
         role === 'DPJP' ? 'DPJP Utama' : role,
@@ -558,7 +576,8 @@ export function exportDoctorSheetsToExcel(
         p.name,
         p.mrn,
         formatDateId(p.admittedDate),
-        formatHospitalDays(p.admittedDate, session.date),
+        `${duration.formattedDays}${duration.isLongStayWarning ? ' (Peringatan >= 4 hari)' : ''}`,
+        duration.formattedHours,
         p.diagnosis,
         p.acuity,
         ews.score,
@@ -579,7 +598,8 @@ export function exportDoctorSheetsToExcel(
     { wch: 22 },
     { wch: 12 },
     { wch: 14 },
-    { wch: 14 },
+    { wch: 22 },
+    { wch: 16 },
     { wch: 28 },
     { wch: 12 },
     { wch: 10 },
@@ -593,7 +613,8 @@ export function exportDoctorSheetsToExcel(
 
 export function exportDoctorSheetsToPdf(
   groups: DoctorSheetGroup[],
-  session: ShiftSession
+  session: ShiftSession,
+  now: Date = new Date()
 ): void {
   const doc = new jsPDF({
     orientation: 'landscape',
@@ -618,12 +639,13 @@ export function exportDoctorSheetsToPdf(
     for (const { bed, role, visited } of g.entries) {
       const p = bed.patient!;
       const ews = calculateEwsScore(p.vitals, p.consciousness);
+      const duration = calculateHospitalDuration(p.admittedDate, p.admittedAt, now);
       body.push([
         g.doctorName,
         role === 'DPJP' ? 'DPJP Utama' : role,
         visited ? 'Sudah Visite' : 'Belum Visite',
         `${bed.roomLabel}\n${bed.bedCode}`,
-        `${p.name}\n${p.mrn} · Masuk ${formatDateId(p.admittedDate)}\n${formatHospitalDays(p.admittedDate, session.date)}`,
+        `${p.name}\n${p.mrn} · Masuk ${formatDateId(p.admittedDate)}\n${duration.formattedDays} · ${duration.formattedHours}${duration.isLongStayWarning ? '\nPERINGATAN >= 4 HARI' : ''}`,
         p.diagnosis,
         `${p.acuity} (EWS ${ews.score})\nTD ${p.vitals.systolic}/${p.vitals.diastolic}, N ${p.vitals.heartRate}\nS ${p.vitals.temperature.toFixed(1)}°C, SpO2 ${p.vitals.spo2}%`,
         `R: ${p.sbar.recommendation}${p.sbar.pendingTasks.length > 0 ? `\nBelum Selesai: ${p.sbar.pendingTasks.join('; ')}` : ''}`,

@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
+  AlertTriangle,
   ArrowRight,
   Check,
   Copy,
@@ -19,10 +20,10 @@ import {
 import {
   buildDoctorSheetWhatsApp,
   calculateEwsScore,
+  calculateHospitalDuration,
   DoctorSheetGroup,
   DoctorSheetRole,
   formatDateId,
-  formatHospitalDays,
   formatTimeId,
   groupBedsByDoctor,
 } from '../utils/ews';
@@ -43,6 +44,7 @@ function matchesRoleFilter(role: DoctorSheetRole, filter: RoleFilterOption): boo
 interface DoctorSheetsViewProps {
   beds: BedRecord[];
   session: ShiftSession;
+  realtimeNow: Date;
   masterDoctors: MasterDoctor[];
   isOwner: boolean;
   privacyMasked?: boolean;
@@ -74,6 +76,7 @@ interface DoctorSheetsViewProps {
 export const DoctorSheetsView: React.FC<DoctorSheetsViewProps> = ({
   beds,
   session,
+  realtimeNow,
   masterDoctors,
   isOwner,
   privacyMasked = false,
@@ -148,7 +151,7 @@ export const DoctorSheetsView: React.FC<DoctorSheetsViewProps> = ({
 
   const handleCopyDoctorSheet = async (group: DoctorSheetGroup) => {
     if (!(await authorize(`WhatsApp Sheet Dokter (${group.doctorName})`))) return;
-    const text = buildDoctorSheetWhatsApp(group, session);
+    const text = buildDoctorSheetWhatsApp(group, session, new Date());
     try {
       await navigator.clipboard.writeText(text);
     } catch {
@@ -244,7 +247,7 @@ export const DoctorSheetsView: React.FC<DoctorSheetsViewProps> = ({
               disabled={!canExport}
               onClick={async () => {
                 if (await authorize('Excel Sheet Dokter')) {
-                  exportDoctorSheetsToExcel(visibleGroups, session);
+                  exportDoctorSheetsToExcel(visibleGroups, session, new Date());
                 }
               }}
               className="min-h-[44px] px-3.5 py-2 rounded-xl bg-emerald-700 text-white text-xs font-semibold hover:bg-emerald-800 disabled:opacity-40 flex items-center gap-2 whitespace-nowrap cursor-pointer"
@@ -257,7 +260,7 @@ export const DoctorSheetsView: React.FC<DoctorSheetsViewProps> = ({
               disabled={!canExport}
               onClick={async () => {
                 if (await authorize('PDF Sheet Dokter')) {
-                  exportDoctorSheetsToPdf(visibleGroups, session);
+                  exportDoctorSheetsToPdf(visibleGroups, session, new Date());
                 }
               }}
               className="min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 disabled:opacity-40 flex items-center gap-2 whitespace-nowrap cursor-pointer"
@@ -479,6 +482,11 @@ export const DoctorSheetsView: React.FC<DoctorSheetsViewProps> = ({
                     {group.entries.map(({ bed, role, visited, visitedAt }) => {
                       const p = bed.patient!;
                       const ews = calculateEwsScore(p.vitals, p.consciousness);
+                      const stayDuration = calculateHospitalDuration(
+                        p.admittedDate,
+                        p.admittedAt,
+                        realtimeNow
+                      );
                       return (
                         <tr
                           key={`${group.doctorName}-${bed.bedNumber}-${role}`}
@@ -565,10 +573,17 @@ export const DoctorSheetsView: React.FC<DoctorSheetsViewProps> = ({
                             </span>
                             <span className="text-[11px] text-slate-600 block mt-0.5 tabular-nums">
                               Masuk: {formatDateId(p.admittedDate)} ·{' '}
-                              <strong className="text-teal-800">
-                                {formatHospitalDays(p.admittedDate, session.date)}
-                              </strong>
+                              <strong className={stayDuration.isLongStayWarning ? 'text-red-700' : 'text-teal-800'}>
+                                {stayDuration.formattedDays}
+                              </strong>{' '}
+                              · <span className="font-mono">{stayDuration.formattedHours}</span>
                             </span>
+                            {stayDuration.isLongStayWarning && (
+                              <span className="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 border border-amber-300 text-[11px] font-semibold text-amber-900">
+                                <AlertTriangle className="w-3 h-3 text-amber-700 shrink-0" />
+                                <span>Peringatan ≥ 4 hari</span>
+                              </span>
+                            )}
                             <span className="text-slate-700 font-medium block mt-1">
                               {p.diagnosis}
                             </span>

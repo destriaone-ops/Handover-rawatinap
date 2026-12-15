@@ -35,7 +35,12 @@ import {
   ShiftSession,
   ShiftType,
 } from '../types/handover';
-import { calculateHospitalDays, computeDailyCensus } from '../utils/ews';
+import {
+  calculateHospitalDays,
+  computeDailyCensus,
+  getLocalDateFromIso,
+  getRealtimeLocalDate,
+} from '../utils/ews';
 import {
   DEFAULT_MASTER_DOCTORS,
   getNextDoctorCode,
@@ -180,7 +185,11 @@ function normalizeBeds(rawBeds: BedRecord[]): BedRecord[] {
           ? {
               ...raw.patient,
               admittedDate:
-                raw.patient.admittedDate || new Date().toLocaleDateString('en-CA'),
+                raw.patient.admittedDate || getRealtimeLocalDate(),
+              admittedAt:
+                typeof raw.patient.admittedAt === 'string' && raw.patient.admittedAt.trim()
+                  ? raw.patient.admittedAt.slice(0, 64)
+                  : undefined,
               dpjpVisited: Boolean(raw.patient.dpjpVisited),
               consultants: normalizeConsultants(raw.patient.consultants),
               sbar: {
@@ -201,6 +210,53 @@ function normalizeBeds(rawBeds: BedRecord[]): BedRecord[] {
       lastModifiedBy: String(raw.lastModifiedBy || '').slice(0, 80),
     });
   });
+}
+
+function stripStaleVisitsForDate(
+  bed: BedRecord,
+  targetDate: string,
+  fallbackSessionDate?: string
+): { bed: BedRecord; changed: boolean } {
+  if (!bed.occupied || !bed.patient) return { bed, changed: false };
+  const p = bed.patient;
+  const bedModDate = getLocalDateFromIso(bed.lastModifiedAt) || fallbackSessionDate || null;
+
+  const dpjpVisitDate = getLocalDateFromIso(p.dpjpVisitedAt) || bedModDate;
+  const resetDpjp = Boolean(p.dpjpVisited && dpjpVisitDate !== targetDate);
+
+  let resetAnyConsultant = false;
+  const nextConsultants = (p.consultants || []).map((c) => {
+    if (!c.visited) return c;
+    const cVisitDate = getLocalDateFromIso(c.visitedAt) || bedModDate;
+    if (cVisitDate !== targetDate) {
+      resetAnyConsultant = true;
+      return stripUndefinedDeep({
+        ...c,
+        visited: false,
+        visitedAt: undefined,
+      });
+    }
+    return c;
+  });
+
+  if (!resetDpjp && !resetAnyConsultant) {
+    return { bed, changed: false };
+  }
+
+  const nextPatient: PatientData = stripUndefinedDeep({
+    ...p,
+    dpjpVisited: resetDpjp ? false : p.dpjpVisited,
+    dpjpVisitedAt: resetDpjp ? undefined : p.dpjpVisitedAt,
+    consultants: nextConsultants,
+  });
+
+  return {
+    bed: {
+      ...bed,
+      patient: nextPatient,
+    },
+    changed: true,
+  };
 }
 
 function normalizeSession(raw: unknown): ShiftSession {
@@ -300,6 +356,7 @@ interface UseWardStoreParams {
   firebaseUser: User | null;
   user: UserProfile | null;
   cloudUser: UserProfile | null;
+  realtimeDate?: string;
   recordAuditEvent: (action: string, detail: string, status?: 'success' | 'denied') => Promise<void>;
 }
 
@@ -307,8 +364,10 @@ export function useWardStore({
   firebaseUser,
   user,
   cloudUser,
+  realtimeDate,
   recordAuditEvent,
 }: UseWardStoreParams) {
+  const activeRealtimeDate = realtimeDate || getRealtimeLocalDate();
   const [state, setState] = useState<WardState>(() => ({
     ownerUid: '',
     memberUids: [],
@@ -326,12 +385,72 @@ export function useWardStore({
   const [bedsMemberSample, setBedsMemberSample] = useState<string[] | null>(null);
   const stateRef = useRef<WardState>(state);
   stateRef.current = state;
+  const realtimeDateRef = useRef<string>(activeRealtimeDate);
+  realtimeDateRef.current = activeRealtimeDate;
   const lastAutoSyncedKeyRef = useRef<string>('');
+  const lastVisiteResetKeyRef = useRef<string>('');
   const masterDoctorsSeedAttemptedRef = useRef<boolean>(false);
 
   const isSessionActive = Boolean(firebaseUser && user && cloudUser?.active);
   const actorName =
     user?.fullName || state.session.perawatPelaksana1 || state.session.kashift || 'Perawat Jaga';
+
+  const reportSnapshotError = useCallback(
+    (error: unknown, operationType: OperationType, path: string) => {
+      try {
+        handleFirestoreError(error, operationType, path);
+      } catch (err) {
+        const rawMsg = err instanceof Error ? err.message : String(error);
+        let friendly = 'Gagal menyinkronkan data Ruangan Sakura dari cloud.';
+        try {
+          const parsed = JSON.parse(rawMsg) as { error?: string; path?: string };
+          if (parsed?.error) {
+            friendly = `Kendala sinkronisasi (${parsed.path || path}): ${parsed.error}`;
+          }
+        } catch {
+          friendly = rawMsg;
+        }
+        setSyncError(friendly);
+        setLoadingWard(false);
+      }
+    },
+    []
+  );
+
+  const persistStaleVisiteReset = useCallback(
+    async (bedsToReset: BedRecord[], targetDate: string) => {
+      if (!firebaseUser || !cloudUser?.active || bedsToReset.length === 0) return;
+      const key = `${targetDate}:${bedsToReset
+        .map((b) => b.bedNumber)
+        .sort((a, b) => a - b)
+        .join(',')}`;
+      if (lastVisiteResetKeyRef.current === key) return;
+      lastVisiteResetKeyRef.current = key;
+
+      const nowIso = new Date().toISOString();
+      try {
+        const batch = writeBatch(db);
+        for (const bed of bedsToReset) {
+          batch.update(doc(db, 'wards', WARD_ID, 'beds', bedDocId(bed.bedNumber)), {
+            occupied: bed.occupied,
+            patient: stripUndefinedDeep(bed.patient),
+            handover: stripUndefinedDeep(bed.handover),
+            lastModifiedAt: nowIso,
+            lastModifiedBy: 'Sistem (Ganti Tanggal Realtime)',
+            updatedAt: serverTimestamp(),
+          });
+        }
+        await batch.commit();
+        await recordAuditEvent(
+          'AUTO_RESET_VISITE_HARIAN',
+          `Menghapus otomatis centang visite dokter untuk tanggal baru ${targetDate} pada ${bedsToReset.length} bed`
+        );
+      } catch {
+        // Non-blocking: UI state already cleared; next write or reload will sync
+      }
+    },
+    [cloudUser?.active, firebaseUser, recordAuditEvent]
+  );
 
   const ensureWardBootstrapped = useCallback(async (): Promise<boolean> => {
     if (!firebaseUser || !cloudUser?.active) return false;
@@ -571,7 +690,7 @@ export function useWardStore({
               checkDoneLoading();
             },
             (error) => {
-              handleFirestoreError(error, OperationType.GET, wardPath);
+              reportSnapshotError(error, OperationType.GET, wardPath);
             }
           )
         );
@@ -611,14 +730,28 @@ export function useWardStore({
                   ? ((snapshot.docs[0].data()?.memberUids as string[] | undefined) || [])
                   : null;
               setBedsMemberSample(firstSample);
+              const normalized = normalizeBeds(rawBeds);
+              const currentDate = realtimeDateRef.current;
+              const fallbackDate = stateRef.current.session.date;
+              const staleResetBeds: BedRecord[] = [];
+              const sanitizedBeds = normalized.map((bed) => {
+                const res = stripStaleVisitsForDate(bed, currentDate, fallbackDate);
+                if (res.changed) {
+                  staleResetBeds.push(res.bed);
+                }
+                return res.bed;
+              });
               setState((prev) => ({
                 ...prev,
-                beds: normalizeBeds(rawBeds),
+                beds: sanitizedBeds,
               }));
               checkDoneLoading();
+              if (staleResetBeds.length > 0) {
+                void persistStaleVisiteReset(staleResetBeds, currentDate);
+              }
             },
             (error) => {
-              handleFirestoreError(error, OperationType.LIST, bedsPath);
+              reportSnapshotError(error, OperationType.LIST, bedsPath);
             }
           )
         );
@@ -640,7 +773,7 @@ export function useWardStore({
               setState((prev) => ({ ...prev, movements: list }));
             },
             (error) => {
-              handleFirestoreError(error, OperationType.LIST, movPath);
+              reportSnapshotError(error, OperationType.LIST, movPath);
             }
           )
         );
@@ -662,7 +795,7 @@ export function useWardStore({
               setState((prev) => ({ ...prev, history: list }));
             },
             (error) => {
-              handleFirestoreError(error, OperationType.LIST, histPath);
+              reportSnapshotError(error, OperationType.LIST, histPath);
             }
           )
         );
@@ -698,7 +831,7 @@ export function useWardStore({
               }
             },
             (error) => {
-              handleFirestoreError(error, OperationType.LIST, doctorsPath);
+              reportSnapshotError(error, OperationType.LIST, doctorsPath);
             }
           )
         );
@@ -716,7 +849,36 @@ export function useWardStore({
       cancelled = true;
       for (const u of unsubs) u();
     };
-  }, [ensureWardBootstrapped, firebaseUser, isSessionActive]);
+  }, [ensureWardBootstrapped, firebaseUser, isSessionActive, persistStaleVisiteReset, reportSnapshotError]);
+
+  // Automatically clear doctor visite checkmarks when the live calendar date rolls over at midnight
+  useEffect(() => {
+    if (!isSessionActive || loadingWard || !firebaseUser) return;
+    const changedBeds: BedRecord[] = [];
+    const nextBeds = state.beds.map((bed) => {
+      const res = stripStaleVisitsForDate(bed, activeRealtimeDate, state.session.date);
+      if (res.changed) {
+        changedBeds.push(res.bed);
+      }
+      return res.bed;
+    });
+
+    if (changedBeds.length === 0) return;
+
+    setState((prev) => ({
+      ...prev,
+      beds: nextBeds,
+    }));
+    void persistStaleVisiteReset(changedBeds, activeRealtimeDate);
+  }, [
+    activeRealtimeDate,
+    firebaseUser,
+    isSessionActive,
+    loadingWard,
+    persistStaleVisiteReset,
+    state.beds,
+    state.session.date,
+  ]);
 
   const runMutation = useCallback(async (fn: () => Promise<void>) => {
     setIsSaving(true);
@@ -865,11 +1027,18 @@ export function useWardStore({
     (bedNumber: number, patient: PatientData, receiverNote = '') => {
       const prevBed = stateRef.current.beds.find((b) => b.bedNumber === bedNumber);
       if (!prevBed) return;
-      const now = new Date().toISOString();
+      const nowDate = new Date();
+      const now = nowDate.toISOString();
+      const realtimeToday = getRealtimeLocalDate(nowDate);
+      const patientWithAdmit: PatientData = {
+        ...patient,
+        admittedDate: patient.admittedDate || realtimeToday,
+        admittedAt: patient.admittedAt || now,
+      };
       const nextBed: BedRecord = {
         ...prevBed,
         occupied: true,
-        patient: stripUndefinedDeep(patient),
+        patient: stripUndefinedDeep(patientWithAdmit),
         handover: {
           verified: false,
           verifiedBy: '',
@@ -885,7 +1054,7 @@ export function useWardStore({
       const { ownerUid, memberUids } = getOwnerAndMembers();
       const mrsEntry: PatientMovementEntry = {
         id: movId,
-        date: patient.admittedDate || stateRef.current.session.date,
+        date: patientWithAdmit.admittedDate || realtimeToday,
         type: 'MRS',
         bedCode: prevBed.bedCode,
         roomLabel: prevBed.roomLabel,
@@ -932,7 +1101,9 @@ export function useWardStore({
       const prevBed = stateRef.current.beds.find((b) => b.bedNumber === bedNumber);
       if (!prevBed) return;
       const patientLabel = prevBed.patient?.name || `Bed #${bedNumber}`;
-      const now = new Date().toISOString();
+      const nowDate = new Date();
+      const now = nowDate.toISOString();
+      const realtimeDischargeDate = getRealtimeLocalDate(nowDate);
       const emptyBed = createEmptyBed(bedNumber);
       const { ownerUid, memberUids } = getOwnerAndMembers();
 
@@ -941,7 +1112,7 @@ export function useWardStore({
         prevBed.occupied && prevBed.patient
           ? {
               id: movId,
-              date: stateRef.current.session.date,
+              date: realtimeDischargeDate,
               type: 'KRS',
               bedCode: prevBed.bedCode,
               roomLabel: prevBed.roomLabel,
@@ -1338,7 +1509,10 @@ export function useWardStore({
           patientName: b.patient!.name,
           mrn: b.patient!.mrn,
           admittedDate: b.patient!.admittedDate,
-          hospitalDays: calculateHospitalDays(b.patient!.admittedDate, prev.session.date),
+          hospitalDays: calculateHospitalDays(
+            b.patient!.admittedDate,
+            realtimeDateRef.current || prev.session.date
+          ),
           dpjp: b.patient!.dpjp,
           dpjpVisited: b.patient!.dpjpVisited,
           consultants: [...(b.patient!.consultants || [])],

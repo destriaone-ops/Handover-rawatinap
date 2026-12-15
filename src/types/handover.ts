@@ -82,6 +82,7 @@ export interface PatientData {
   dpjpVisitedAt?: string;
   consultants: ConsultantEntry[]; // Daftar dokter konsulan / rawat bersama + status visite
   admittedDate: string; // YYYY-MM-DD
+  admittedAt?: string; // ISO timestamp waktu masuk pasien
   consciousness: ConsciousnessLevel;
   acuity: AcuityLevel;
   vitals: VitalSigns;

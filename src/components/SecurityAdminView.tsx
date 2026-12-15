@@ -148,7 +148,10 @@ export const SecurityAdminView: React.FC<SecurityAdminViewProps> = ({
     if (!isOwner) return;
     void refreshProviderStatus();
     fetch('/api/legacy/status')
-      .then((r) => (r.ok ? r.json() : null))
+      .then((r) => {
+        const ct = r.headers.get('content-type') || '';
+        return r.ok && ct.includes('application/json') ? r.json() : null;
+      })
       .then((data: { hasLegacyWard?: boolean; occupiedCount?: number } | null) => {
         if (data?.hasLegacyWard) {
           setLegacyStatus({
@@ -532,6 +535,11 @@ export const SecurityAdminView: React.FC<SecurityAdminViewProps> = ({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username: legacyUser.trim(), password: legacyPass }),
       });
+      const ct = res.headers.get('content-type') || '';
+      if (!ct.includes('application/json')) {
+        setLegacyMsg('Endpoint migrasi server tidak tersedia pada hosting statis.');
+        return;
+      }
       const data = (await res.json()) as { error?: string; wardData?: unknown };
       if (!res.ok || !data.wardData) {
         setLegacyMsg(data.error || 'Kredensial lama tidak cocok.');
