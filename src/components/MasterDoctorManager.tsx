@@ -31,20 +31,17 @@ export const MasterDoctorManager: React.FC<MasterDoctorManagerProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'Semua' | MasterDoctorStatus>('Semua');
 
-  // Add form state
   const [showAddForm, setShowAddForm] = useState(false);
   const [newName, setNewName] = useState('');
   const [newSpecialty, setNewSpecialty] = useState('');
   const [newCode, setNewCode] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Edit state
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editName, setEditName] = useState('');
   const [editSpecialty, setEditSpecialty] = useState('');
   const [editStatus, setEditStatus] = useState<MasterDoctorStatus>('Aktif');
 
-  // Feedback message
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(
     null
   );
@@ -146,13 +143,13 @@ export const MasterDoctorManager: React.FC<MasterDoctorManagerProps> = ({
 
   return (
     <div className="space-y-4">
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+      <section className="rounded-2xl border border-slate-200/[0.09] bg-[#111827] p-5 space-y-4 sakura-card-top-accent">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200/[0.08] pb-4">
           <div>
-            <h2 className="text-lg font-bold text-slate-900">
+            <h2 className="font-display text-lg font-bold tracking-tight text-white">
               Database MASTER_DOKTER Rumah Sakit
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-slate-400 mt-0.5">
               Sumber data autocomplete DPJP Utama, Dokter Konsulan, dan Rawat Bersama. Hanya dokter berstatus Aktif yang muncul pada pencarian cepat.
             </p>
           </div>
@@ -164,7 +161,7 @@ export const MasterDoctorManager: React.FC<MasterDoctorManagerProps> = ({
                 setFeedback(null);
                 setShowAddForm((prev) => !prev);
               }}
-              className="min-h-[44px] px-4 py-2 rounded-xl bg-teal-700 text-white text-xs font-semibold hover:bg-teal-800 flex items-center gap-2 self-start sm:self-center shrink-0 cursor-pointer"
+              className="min-h-[42px] px-4 py-2 rounded-xl bg-[#E11D48] hover:bg-[#BE123C] text-white text-xs font-semibold flex items-center gap-2 self-start sm:self-center shrink-0 cursor-pointer"
             >
               {showAddForm ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
               <span>{showAddForm ? 'Tutup Form' : 'Tambah Dokter Baru'}</span>
@@ -173,8 +170,8 @@ export const MasterDoctorManager: React.FC<MasterDoctorManagerProps> = ({
         </div>
 
         {!isOwner && (
-          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 flex items-center gap-2">
-            <ShieldAlert className="w-4 h-4 text-slate-500 shrink-0" />
+          <div className="p-3 rounded-xl bg-[#0D1320] border border-slate-200/[0.08] text-xs text-slate-400 flex items-center gap-2">
+            <ShieldAlert className="w-4 h-4 text-slate-400 shrink-0" />
             <span>
               Mode baca: penambahan, perubahan nama/gelar, dan penonaktifan dokter pada MASTER_DOKTER dikelola oleh Owner ruangan.
             </span>
@@ -185,8 +182,8 @@ export const MasterDoctorManager: React.FC<MasterDoctorManagerProps> = ({
           <div
             className={`p-3 rounded-xl border text-xs font-medium flex items-center justify-between gap-2 ${
               feedback.type === 'success'
-                ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-                : 'bg-red-50 border-red-200 text-red-700'
+                ? 'bg-emerald-950/60 border-emerald-500/40 text-emerald-200'
+                : 'bg-red-950/60 border-red-500/40 text-red-200'
             }`}
           >
             <span>{feedback.text}</span>
@@ -201,18 +198,17 @@ export const MasterDoctorManager: React.FC<MasterDoctorManagerProps> = ({
           </div>
         )}
 
-        {/* Form Tambah Dokter (Owner) */}
         {isOwner && showAddForm && (
           <form
             onSubmit={(e) => void handleAddSubmit(e)}
-            className="p-4 rounded-xl border border-teal-200 bg-teal-50/40 space-y-3"
+            className="p-4 rounded-xl border border-[#E11D48]/35 bg-[#0D1320] space-y-3"
           >
-            <h3 className="text-sm font-bold text-slate-900">
+            <h3 className="font-display text-sm font-bold text-white">
               Tambah Dokter ke MASTER_DOKTER
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-slate-300 mb-1">
                   ID Dokter (Opsional)
                 </label>
                 <input
@@ -221,13 +217,13 @@ export const MasterDoctorManager: React.FC<MasterDoctorManagerProps> = ({
                   onChange={(e) => setNewCode(e.target.value)}
                   placeholder={suggestedCode}
                   maxLength={24}
-                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-mono focus:outline-none focus:border-teal-700"
+                  className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-200/[0.1] bg-[#111827] text-sm font-mono text-white placeholder:text-slate-500 focus:outline-none focus:border-[#E11D48]"
                 />
               </div>
 
               <div className="sm:col-span-2">
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Nama Lengkap & Gelar Dokter *
+                <label className="block text-xs font-medium text-slate-300 mb-1">
+                  Nama Lengkap &amp; Gelar Dokter *
                 </label>
                 <input
                   type="text"
@@ -236,12 +232,12 @@ export const MasterDoctorManager: React.FC<MasterDoctorManagerProps> = ({
                   onChange={(e) => setNewName(e.target.value)}
                   placeholder="dr. Nama Lengkap, Sp...."
                   maxLength={120}
-                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:border-teal-700"
+                  className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-200/[0.1] bg-[#111827] text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-[#E11D48]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-slate-300 mb-1">
                   Spesialisasi *
                 </label>
                 <input
@@ -251,7 +247,7 @@ export const MasterDoctorManager: React.FC<MasterDoctorManagerProps> = ({
                   onChange={(e) => setNewSpecialty(e.target.value)}
                   placeholder="Contoh: Penyakit Dalam (Sp.PD)"
                   maxLength={120}
-                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:border-teal-700"
+                  className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-200/[0.1] bg-[#111827] text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-[#E11D48]"
                 />
               </div>
             </div>
@@ -260,14 +256,14 @@ export const MasterDoctorManager: React.FC<MasterDoctorManagerProps> = ({
               <button
                 type="button"
                 onClick={() => setShowAddForm(false)}
-                className="min-h-[42px] px-4 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                className="min-h-[40px] px-4 py-2 rounded-xl border border-slate-200/[0.12] bg-[#111827] text-xs font-semibold text-slate-300 hover:bg-[#161F30] cursor-pointer"
               >
                 Batal
               </button>
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="min-h-[42px] px-4 py-2 rounded-xl bg-teal-700 text-white text-xs font-semibold hover:bg-teal-800 disabled:opacity-50 flex items-center gap-1.5 cursor-pointer"
+                className="min-h-[40px] px-4 py-2 rounded-xl bg-[#E11D48] hover:bg-[#BE123C] text-white text-xs font-semibold disabled:opacity-50 flex items-center gap-1.5 cursor-pointer"
               >
                 <Check className="w-4 h-4" />
                 <span>{isSubmitting ? 'Menyimpan...' : 'Simpan Dokter'}</span>
@@ -288,11 +284,11 @@ export const MasterDoctorManager: React.FC<MasterDoctorManagerProps> = ({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Cari ID Dokter, nama, atau spesialisasi..."
-              className="w-full min-h-[44px] pl-10 pr-4 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-teal-700"
+              className="w-full min-h-[42px] pl-10 pr-4 py-2 rounded-xl border border-slate-200/[0.1] bg-[#0D1320] text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-[#E11D48]"
             />
           </div>
 
-          <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-xl self-start md:self-auto">
+          <div className="flex items-center gap-1 p-1 bg-[#0D1320] border border-slate-200/[0.08] rounded-xl self-start md:self-auto">
             {(
               [
                 { id: 'Semua', label: `Semua (${counts.total})` },
@@ -304,10 +300,10 @@ export const MasterDoctorManager: React.FC<MasterDoctorManagerProps> = ({
                 key={opt.id}
                 type="button"
                 onClick={() => setStatusFilter(opt.id)}
-                className={`min-h-[36px] px-3 py-1.5 text-xs font-semibold rounded-lg whitespace-nowrap cursor-pointer ${
+                className={`min-h-[34px] px-3 py-1 text-xs font-semibold rounded-lg whitespace-nowrap cursor-pointer ${
                   statusFilter === opt.id
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-[#E11D48] text-white shadow-[0_2px_10px_rgba(225,29,72,0.25)]'
+                    : 'text-slate-400 hover:text-white'
                 }`}
               >
                 {opt.label}
@@ -318,16 +314,16 @@ export const MasterDoctorManager: React.FC<MasterDoctorManagerProps> = ({
 
         {/* Table / List */}
         {filteredDoctors.length === 0 ? (
-          <div className="py-10 text-center text-xs text-slate-500 border border-dashed border-slate-200 rounded-xl">
+          <div className="py-10 text-center text-xs text-slate-400 border border-dashed border-slate-200/[0.1] rounded-xl">
             Tidak ada data dokter yang cocok dengan pencarian Anda.
           </div>
         ) : (
-          <div className="overflow-x-auto border border-slate-200 rounded-xl">
+          <div className="overflow-x-auto border border-slate-200/[0.08] rounded-xl">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50/80 text-slate-600">
+                <tr className="border-b border-slate-200/[0.08] bg-[#0D1320] text-slate-400">
                   <th className="py-3 px-4 font-semibold whitespace-nowrap">ID Dokter</th>
-                  <th className="py-3 px-4 font-semibold">Nama Lengkap & Gelar</th>
+                  <th className="py-3 px-4 font-semibold">Nama Lengkap &amp; Gelar</th>
                   <th className="py-3 px-4 font-semibold">Spesialisasi</th>
                   <th className="py-3 px-4 font-semibold whitespace-nowrap">Status</th>
                   {isOwner && (
@@ -335,12 +331,12 @@ export const MasterDoctorManager: React.FC<MasterDoctorManagerProps> = ({
                   )}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-slate-200/[0.06]">
                 {filteredDoctors.map((doc) => {
                   const isEditing = editingId === doc.id;
                   return (
-                    <tr key={doc.id} className="hover:bg-slate-50/60 align-middle">
-                      <td className="py-3 px-4 font-mono text-slate-600 whitespace-nowrap tabular-nums">
+                    <tr key={doc.id} className="hover:bg-[#161F30]/60 align-middle">
+                      <td className="py-3 px-4 font-mono text-slate-400 whitespace-nowrap tabular-nums">
                         {doc.doctorCode}
                       </td>
 
@@ -351,14 +347,14 @@ export const MasterDoctorManager: React.FC<MasterDoctorManagerProps> = ({
                             value={editName}
                             onChange={(e) => setEditName(e.target.value)}
                             maxLength={120}
-                            className="w-full min-h-[38px] px-2.5 py-1.5 rounded-lg border border-teal-600 bg-white text-xs font-semibold text-slate-900 focus:outline-none"
+                            className="w-full min-h-[38px] px-2.5 py-1.5 rounded-lg border border-[#E11D48] bg-[#0D1320] text-xs font-semibold text-white focus:outline-none"
                           />
                         ) : (
                           <span
                             className={`font-semibold block ${
                               doc.status === 'Aktif'
-                                ? 'text-slate-900'
-                                : 'text-slate-400 line-through'
+                                ? 'text-white'
+                                : 'text-slate-500 line-through'
                             }`}
                           >
                             {doc.fullName}
@@ -373,10 +369,10 @@ export const MasterDoctorManager: React.FC<MasterDoctorManagerProps> = ({
                             value={editSpecialty}
                             onChange={(e) => setEditSpecialty(e.target.value)}
                             maxLength={120}
-                            className="w-full min-h-[38px] px-2.5 py-1.5 rounded-lg border border-teal-600 bg-white text-xs text-slate-800 focus:outline-none"
+                            className="w-full min-h-[38px] px-2.5 py-1.5 rounded-lg border border-[#E11D48] bg-[#0D1320] text-xs text-white focus:outline-none"
                           />
                         ) : (
-                          <span className="text-slate-700">{doc.specialty}</span>
+                          <span className="text-slate-300">{doc.specialty}</span>
                         )}
                       </td>
 
@@ -385,7 +381,7 @@ export const MasterDoctorManager: React.FC<MasterDoctorManagerProps> = ({
                           <select
                             value={editStatus}
                             onChange={(e) => setEditStatus(e.target.value as MasterDoctorStatus)}
-                            className="min-h-[38px] px-2.5 py-1.5 rounded-lg border border-teal-600 bg-white text-xs font-semibold text-slate-800"
+                            className="min-h-[38px] px-2.5 py-1.5 rounded-lg border border-[#E11D48] bg-[#0D1320] text-xs font-semibold text-white"
                           >
                             <option value="Aktif">Aktif</option>
                             <option value="Tidak Aktif">Tidak Aktif</option>
@@ -393,7 +389,7 @@ export const MasterDoctorManager: React.FC<MasterDoctorManagerProps> = ({
                         ) : (
                           <span
                             className={`font-semibold ${
-                              doc.status === 'Aktif' ? 'text-emerald-700' : 'text-slate-500'
+                              doc.status === 'Aktif' ? 'text-emerald-400' : 'text-slate-500'
                             }`}
                           >
                             {doc.status}
@@ -409,7 +405,7 @@ export const MasterDoctorManager: React.FC<MasterDoctorManagerProps> = ({
                                 type="button"
                                 disabled={isSubmitting}
                                 onClick={() => void handleSaveEdit(doc.id)}
-                                className="min-h-[36px] px-3 py-1.5 rounded-lg bg-teal-700 text-white font-semibold hover:bg-teal-800 disabled:opacity-50 inline-flex items-center gap-1 cursor-pointer"
+                                className="min-h-[36px] px-3 py-1.5 rounded-lg bg-[#E11D48] hover:bg-[#BE123C] text-white font-semibold disabled:opacity-50 inline-flex items-center gap-1 cursor-pointer"
                               >
                                 <Check className="w-3.5 h-3.5" />
                                 <span>Simpan</span>
@@ -417,7 +413,7 @@ export const MasterDoctorManager: React.FC<MasterDoctorManagerProps> = ({
                               <button
                                 type="button"
                                 onClick={() => setEditingId(null)}
-                                className="min-h-[36px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 font-semibold hover:bg-slate-50 cursor-pointer"
+                                className="min-h-[36px] px-3 py-1.5 rounded-lg border border-slate-200/[0.12] bg-[#0D1320] text-slate-300 font-semibold hover:bg-[#161F30] cursor-pointer"
                               >
                                 Batal
                               </button>
@@ -427,7 +423,7 @@ export const MasterDoctorManager: React.FC<MasterDoctorManagerProps> = ({
                               <button
                                 type="button"
                                 onClick={() => startEdit(doc)}
-                                className="min-h-[36px] px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 font-semibold hover:bg-slate-50 inline-flex items-center gap-1 cursor-pointer"
+                                className="min-h-[36px] px-2.5 py-1.5 rounded-lg border border-slate-200/[0.12] bg-[#0D1320] text-slate-300 font-semibold hover:bg-[#161F30] inline-flex items-center gap-1 cursor-pointer"
                               >
                                 <Edit3 className="w-3.5 h-3.5" />
                                 <span>Edit</span>
@@ -438,8 +434,8 @@ export const MasterDoctorManager: React.FC<MasterDoctorManagerProps> = ({
                                 onClick={() => void handleToggleStatus(doc)}
                                 className={`min-h-[36px] px-2.5 py-1.5 rounded-lg border font-semibold inline-flex items-center gap-1 cursor-pointer disabled:opacity-50 ${
                                   doc.status === 'Aktif'
-                                    ? 'border-amber-300 bg-amber-50/70 text-amber-800 hover:bg-amber-100'
-                                    : 'border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
+                                    ? 'border-amber-500/35 bg-amber-950/50 text-amber-200 hover:bg-amber-950'
+                                    : 'border-emerald-500/35 bg-emerald-950/50 text-emerald-200 hover:bg-emerald-950'
                                 }`}
                               >
                                 <Power className="w-3.5 h-3.5" />

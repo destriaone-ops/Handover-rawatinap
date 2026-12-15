@@ -209,25 +209,25 @@ export const ReportExportView: React.FC<ReportExportViewProps> = ({
 
   return (
     <div className="space-y-5">
-      <div className="flex items-center gap-1 p-1 bg-slate-200/70 rounded-xl w-fit no-print">
+      <div className="flex items-center gap-1 p-1 bg-[#0D1320] border border-slate-200/[0.08] rounded-xl w-fit no-print">
         <button
           type="button"
           onClick={() => setSubTab('summary')}
-          className={`min-h-[40px] px-4 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+          className={`min-h-[38px] px-4 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
             subTab === 'summary'
-              ? 'bg-white text-slate-900 shadow-xs'
-              : 'text-slate-600 hover:text-slate-900'
+              ? 'bg-[#E11D48] text-white shadow-[0_2px_10px_rgba(225,29,72,0.25)]'
+              : 'text-slate-400 hover:text-white'
           }`}
         >
-          Laporan 33 Bed & Backup
+          Laporan 33 Bed &amp; Backup
         </button>
         <button
           type="button"
           onClick={() => setSubTab('history')}
-          className={`min-h-[40px] px-4 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+          className={`min-h-[38px] px-4 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
             subTab === 'history'
-              ? 'bg-white text-slate-900 shadow-xs'
-              : 'text-slate-600 hover:text-slate-900'
+              ? 'bg-[#E11D48] text-white shadow-[0_2px_10px_rgba(225,29,72,0.25)]'
+              : 'text-slate-400 hover:text-white'
           }`}
         >
           Riwayat Sif ({history.length})
@@ -239,13 +239,13 @@ export const ReportExportView: React.FC<ReportExportViewProps> = ({
       ) : (
         <div className="space-y-6">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 no-print">
-            <section className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4">
+            <section className="rounded-2xl border border-slate-200/[0.09] bg-[#111827] shadow-[0_12px_32px_rgba(0,0,0,0.45)] sakura-card-top-accent p-5 space-y-4">
               <div>
-                <h2 className="text-base font-bold text-slate-900">
-                  Unduh & Bagikan Laporan Handover
+                <h2 className="font-display text-lg font-bold tracking-tight text-white">
+                  Unduh &amp; Bagikan Laporan Handover
                 </h2>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Unduh rekap 33 bed, tindakan operan, visite dokter, & sensus MRS/KRS langsung dalam format Excel (.xlsx) atau PDF (.pdf), salin ke WhatsApp, atau cetak fisik.
+                <p className="text-xs text-slate-400 mt-0.5">
+                  Unduh rekap 33 bed, tindakan operan, visite dokter, &amp; sensus MRS/KRS langsung dalam format Excel (.xlsx) atau PDF (.pdf), salin ke WhatsApp, atau cetak fisik.
                 </p>
               </div>
 
@@ -258,7 +258,7 @@ export const ReportExportView: React.FC<ReportExportViewProps> = ({
                       exportHandoverToExcel(beds, session, movements, new Date());
                     }
                   }}
-                  className="min-h-[44px] px-4 py-2 rounded-xl bg-emerald-700 text-white text-xs font-semibold hover:bg-emerald-800 disabled:opacity-40 flex items-center gap-2 whitespace-nowrap cursor-pointer"
+                  className="min-h-[42px] px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 disabled:opacity-40 flex items-center gap-2 whitespace-nowrap cursor-pointer"
                 >
                   <FileSpreadsheet className="w-4 h-4" />
                   <span>Unduh Excel (.xlsx)</span>
@@ -272,7 +272,7 @@ export const ReportExportView: React.FC<ReportExportViewProps> = ({
                       exportHandoverToPdf(beds, session, movements, new Date());
                     }
                   }}
-                  className="min-h-[44px] px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 disabled:opacity-40 flex items-center gap-2 whitespace-nowrap cursor-pointer"
+                  className="min-h-[42px] px-4 py-2 rounded-xl bg-[#E11D48] hover:bg-[#BE123C] text-white font-display text-xs font-semibold shadow-[0_6px_16px_rgba(225,29,72,0.28)] disabled:opacity-40 flex items-center gap-2 whitespace-nowrap cursor-pointer"
                 >
                   <FileDown className="w-4 h-4" />
                   <span>Unduh PDF (.pdf)</span>
@@ -282,9 +282,9 @@ export const ReportExportView: React.FC<ReportExportViewProps> = ({
                   type="button"
                   disabled={!canExport}
                   onClick={handleCopyWhatsApp}
-                  className="min-h-[44px] px-4 py-2 rounded-xl bg-teal-700 text-white text-xs font-semibold hover:bg-teal-800 disabled:opacity-40 flex items-center gap-2 whitespace-nowrap cursor-pointer"
+                  className="min-h-[42px] px-4 py-2 rounded-xl border border-slate-200/[0.12] bg-[#0D1320] text-white text-xs font-semibold hover:bg-[#161F30] disabled:opacity-40 flex items-center gap-2 whitespace-nowrap cursor-pointer"
                 >
-                  {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                  {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
                   <span>
                     {copied ? 'Teks Tersalin!' : 'Salin Format WhatsApp'}
                   </span>
@@ -298,7 +298,7 @@ export const ReportExportView: React.FC<ReportExportViewProps> = ({
                       window.print();
                     }
                   }}
-                  className="min-h-[44px] px-4 py-2 rounded-xl border border-slate-300 bg-white text-slate-800 text-xs font-semibold hover:bg-slate-50 disabled:opacity-40 flex items-center gap-2 whitespace-nowrap cursor-pointer"
+                  className="min-h-[42px] px-4 py-2 rounded-xl border border-slate-200/[0.12] bg-[#0D1320] text-slate-200 text-xs font-semibold hover:bg-[#161F30] hover:text-white disabled:opacity-40 flex items-center gap-2 whitespace-nowrap cursor-pointer"
                 >
                   <Printer className="w-4 h-4" />
                   <span>Cetak Langsung</span>
@@ -306,18 +306,18 @@ export const ReportExportView: React.FC<ReportExportViewProps> = ({
               </div>
 
               {exportDeniedMsg && (
-                <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs font-medium text-red-700">
+                <div className="p-3 rounded-xl bg-red-950/60 border border-[#E11D48]/50 text-xs font-medium text-red-200">
                   {exportDeniedMsg}
                 </div>
               )}
             </section>
 
-            <section className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4">
+            <section className="rounded-2xl border border-slate-200/[0.09] bg-[#111827] shadow-[0_12px_32px_rgba(0,0,0,0.45)] sakura-card-top-accent p-5 space-y-4">
               <div>
-                <h2 className="text-base font-bold text-slate-900">
-                  Backup & Transfer Data (Khusus Otorisasi)
+                <h2 className="font-display text-lg font-bold tracking-tight text-white">
+                  Backup &amp; Transfer Data (Khusus Otorisasi)
                 </h2>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-slate-400 mt-0.5">
                   {canBackupJson
                     ? 'Unduh atau pulihkan file backup JSON 33 bed Ruangan Sakura.'
                     : 'Backup file mentah JSON dibatasi hanya untuk akun Owner demi kerahasiaan data pasien.'}
@@ -329,7 +329,7 @@ export const ReportExportView: React.FC<ReportExportViewProps> = ({
                   type="button"
                   disabled={!canBackupJson}
                   onClick={handleDownloadBackup}
-                  className="min-h-[44px] px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 disabled:opacity-40 flex items-center gap-2 whitespace-nowrap cursor-pointer"
+                  className="min-h-[42px] px-4 py-2 rounded-xl bg-slate-100 text-[#0B0F17] text-xs font-bold hover:bg-white disabled:opacity-40 flex items-center gap-2 whitespace-nowrap cursor-pointer"
                 >
                   <Download className="w-4 h-4" />
                   <span>Unduh Backup (.json)</span>
@@ -339,7 +339,7 @@ export const ReportExportView: React.FC<ReportExportViewProps> = ({
                   type="button"
                   disabled={!canBackupJson}
                   onClick={() => fileInputRef.current?.click()}
-                  className="min-h-[44px] px-4 py-2 rounded-xl border border-slate-300 bg-white text-slate-800 text-xs font-semibold hover:bg-slate-50 disabled:opacity-40 flex items-center gap-2 whitespace-nowrap cursor-pointer"
+                  className="min-h-[42px] px-4 py-2 rounded-xl border border-slate-200/[0.12] bg-[#0D1320] text-slate-200 text-xs font-semibold hover:bg-[#161F30] hover:text-white disabled:opacity-40 flex items-center gap-2 whitespace-nowrap cursor-pointer"
                 >
                   <Upload className="w-4 h-4" />
                   <span>Muat File Backup</span>
@@ -357,19 +357,19 @@ export const ReportExportView: React.FC<ReportExportViewProps> = ({
                 <div
                   className={`p-3 rounded-xl text-xs font-medium border ${
                     importStatus.type === 'success'
-                      ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-                      : 'bg-red-50 border-red-200 text-red-700'
+                      ? 'bg-emerald-950/60 border-emerald-500/40 text-emerald-200'
+                      : 'bg-red-950/60 border-[#E11D48]/50 text-red-200'
                   }`}
                 >
                   {importStatus.msg}
                 </div>
               )}
 
-              <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center gap-2">
+              <div className="pt-2 border-t border-slate-200/[0.08] flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setConfirmBlank(true)}
-                  className="min-h-[40px] px-3 py-1.5 rounded-xl border border-red-200 text-xs font-medium text-red-700 hover:bg-red-50 flex items-center gap-1.5 cursor-pointer"
+                  className="min-h-[40px] px-3 py-1.5 rounded-xl border border-[#E11D48]/40 bg-[#0D1320] text-xs font-medium text-rose-300 hover:bg-red-950/50 flex items-center gap-1.5 cursor-pointer"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   <span>Kosongkan Semua 33 Bed</span>
@@ -377,8 +377,8 @@ export const ReportExportView: React.FC<ReportExportViewProps> = ({
               </div>
 
               {confirmBlank && (
-                <div className="p-3 rounded-xl border border-amber-200 bg-amber-50 space-y-2">
-                  <p className="text-xs font-medium text-amber-900">
+                <div className="p-3 rounded-xl border border-amber-500/40 bg-amber-950/50 space-y-2">
+                  <p className="text-xs font-medium text-amber-200">
                     Semua 33 bed akan dikosongkan agar Anda bisa menginput data pasien Ruangan Sakura dari awal. Lanjutkan?
                   </p>
                   <div className="flex items-center gap-2">
@@ -388,14 +388,14 @@ export const ReportExportView: React.FC<ReportExportViewProps> = ({
                         onResetBlank();
                         setConfirmBlank(false);
                       }}
-                      className="min-h-[36px] px-3 py-1 rounded-lg bg-slate-900 text-white text-xs font-semibold cursor-pointer"
+                      className="min-h-[36px] px-3 py-1 rounded-lg bg-[#E11D48] hover:bg-[#BE123C] text-white text-xs font-semibold cursor-pointer"
                     >
                       Ya, Lanjutkan
                     </button>
                     <button
                       type="button"
                       onClick={() => setConfirmBlank(false)}
-                      className="min-h-[36px] px-3 py-1 rounded-lg bg-white border border-slate-300 text-xs font-medium text-slate-700 cursor-pointer"
+                      className="min-h-[36px] px-3 py-1 rounded-lg bg-[#0D1320] border border-slate-200/15 text-xs font-medium text-slate-300 cursor-pointer"
                     >
                       Batal
                     </button>
@@ -406,13 +406,13 @@ export const ReportExportView: React.FC<ReportExportViewProps> = ({
           </div>
 
           {/* Rekap Harian Pasien MRS & KRS */}
-          <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-4">
+          <section className="rounded-2xl border border-slate-200/[0.09] bg-[#111827] shadow-[0_12px_32px_rgba(0,0,0,0.45)] sakura-card-top-accent p-5 sm:p-6 space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200/[0.08] pb-4">
               <div>
-                <h2 className="text-base sm:text-lg font-bold text-slate-900">
-                  Rekap Harian Pasien MRS (Masuk) & KRS (Keluar)
+                <h2 className="font-display text-lg sm:text-xl font-bold tracking-tight text-white">
+                  Rekap Harian Pasien MRS (Masuk) &amp; KRS (Keluar)
                 </h2>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-slate-400 mt-0.5">
                   Otomatis tercatat saat menerima pasien baru (MRS) atau memulangkan/mengosongkan bed (KRS).
                 </p>
               </div>
@@ -424,13 +424,13 @@ export const ReportExportView: React.FC<ReportExportViewProps> = ({
                     setCensusDateAutoSynced(e.target.value === realtimeDate);
                     setCensusDate(e.target.value);
                   }}
-                  className="min-h-[40px] px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-mono focus:outline-none focus:border-teal-700"
+                  className="min-h-[40px] px-3 py-1.5 rounded-xl border border-slate-200/[0.1] bg-[#0D1320] text-xs font-mono text-white focus:outline-none focus:border-[#E11D48]"
                 />
                 {occupiedBeds.length > 0 && (
                   <button
                     type="button"
                     onClick={onOpenKrsModal}
-                    className="min-h-[40px] px-3 py-1.5 rounded-xl bg-red-700 text-white text-xs font-semibold hover:bg-red-800 flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+                    className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#E11D48] hover:bg-[#BE123C] text-white text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
                   >
                     <LogOut className="w-3.5 h-3.5" />
                     <span>Catat Pasien KRS</span>
@@ -439,7 +439,7 @@ export const ReportExportView: React.FC<ReportExportViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowManualForm((v) => !v)}
-                  className="min-h-[40px] px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-800 hover:bg-slate-50 flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+                  className="min-h-[40px] px-3 py-1.5 rounded-xl border border-slate-200/[0.12] bg-[#0D1320] text-xs font-semibold text-slate-200 hover:bg-[#161F30] flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Catat Manual</span>
@@ -450,7 +450,7 @@ export const ReportExportView: React.FC<ReportExportViewProps> = ({
             {showManualForm && (
               <form
                 onSubmit={handleManualSubmit}
-                className="p-3.5 rounded-xl border border-slate-200 bg-slate-50 grid grid-cols-1 sm:grid-cols-6 gap-2.5 no-print"
+                className="p-3.5 rounded-xl border border-slate-200/[0.08] bg-[#0D1320] grid grid-cols-1 sm:grid-cols-6 gap-2.5 no-print"
               >
                 <select
                   value={manualType}
@@ -461,7 +461,7 @@ export const ReportExportView: React.FC<ReportExportViewProps> = ({
                       nextType === 'MRS' ? 'Masuk Rawat Inap' : 'Pulang Medis / Sembuh'
                     );
                   }}
-                  className="min-h-[40px] px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold"
+                  className="min-h-[40px] px-2.5 py-1.5 rounded-lg border border-slate-200/[0.1] bg-[#111827] text-xs font-semibold text-white focus:outline-none focus:border-[#E11D48]"
                 >
                   <option value="KRS">KRS (Keluar)</option>
                   <option value="MRS">MRS (Masuk)</option>
@@ -469,7 +469,7 @@ export const ReportExportView: React.FC<ReportExportViewProps> = ({
                 <select
                   value={manualBedNumber}
                   onChange={(e) => setManualBedNumber(Number(e.target.value))}
-                  className="min-h-[40px] px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-mono"
+                  className="min-h-[40px] px-2.5 py-1.5 rounded-lg border border-slate-200/[0.1] bg-[#111827] text-xs font-mono text-white focus:outline-none focus:border-[#E11D48]"
                 >
                   {beds.map((b) => (
                     <option key={b.bedNumber} value={b.bedNumber}>
@@ -483,25 +483,25 @@ export const ReportExportView: React.FC<ReportExportViewProps> = ({
                   onChange={(e) => setManualName(e.target.value)}
                   placeholder="Nama pasien..."
                   required
-                  className="min-h-[40px] px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs"
+                  className="min-h-[40px] px-2.5 py-1.5 rounded-lg border border-slate-200/[0.1] bg-[#111827] text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-[#E11D48]"
                 />
                 <input
                   type="text"
                   value={manualMrn}
                   onChange={(e) => setManualMrn(e.target.value)}
                   placeholder="No. RM (opsional)"
-                  className="min-h-[40px] px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-mono"
+                  className="min-h-[40px] px-2.5 py-1.5 rounded-lg border border-slate-200/[0.1] bg-[#111827] text-xs font-mono text-white placeholder:text-slate-500 focus:outline-none focus:border-[#E11D48]"
                 />
                 <input
                   type="text"
                   value={manualNote}
                   onChange={(e) => setManualNote(e.target.value)}
                   placeholder="Keterangan (Pulang/APS/IGD)"
-                  className="min-h-[40px] px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs"
+                  className="min-h-[40px] px-2.5 py-1.5 rounded-lg border border-slate-200/[0.1] bg-[#111827] text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-[#E11D48]"
                 />
                 <button
                   type="submit"
-                  className="min-h-[40px] px-3 py-1.5 rounded-lg bg-teal-700 text-white text-xs font-semibold hover:bg-teal-800 cursor-pointer"
+                  className="min-h-[40px] px-3 py-1.5 rounded-lg bg-[#E11D48] hover:bg-[#BE123C] text-white text-xs font-semibold cursor-pointer"
                 >
                   Simpan Log
                 </button>
@@ -509,37 +509,37 @@ export const ReportExportView: React.FC<ReportExportViewProps> = ({
             )}
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <div className="rounded-xl border border-teal-200 bg-teal-50/40 p-3">
-                <p className="text-[11px] font-semibold text-teal-800">
+              <div className="rounded-xl border border-emerald-500/30 bg-emerald-950/35 p-3">
+                <p className="text-[11px] font-semibold text-emerald-300">
                   Total MRS ({formatDateId(dailyCensus.date)})
                 </p>
-                <p className="mt-1 text-2xl font-bold font-mono text-teal-900 tabular-nums">
+                <p className="mt-1 text-2xl font-bold font-mono text-emerald-200 tabular-nums">
                   {dailyCensus.mrsCount}
                 </p>
               </div>
-              <div className="rounded-xl border border-amber-200 bg-amber-50/40 p-3">
-                <p className="text-[11px] font-semibold text-amber-800">
+              <div className="rounded-xl border border-amber-500/30 bg-amber-950/35 p-3">
+                <p className="text-[11px] font-semibold text-amber-300">
                   Total KRS ({formatDateId(dailyCensus.date)})
                 </p>
-                <p className="mt-1 text-2xl font-bold font-mono text-amber-900 tabular-nums">
+                <p className="mt-1 text-2xl font-bold font-mono text-amber-200 tabular-nums">
                   {dailyCensus.krsCount}
                 </p>
               </div>
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                <p className="text-[11px] font-medium text-slate-600">
+              <div className="rounded-xl border border-slate-200/[0.08] bg-[#0D1320] p-3">
+                <p className="text-[11px] font-medium text-slate-400">
                   Selisih Bersih (MRS − KRS)
                 </p>
-                <p className="mt-1 text-2xl font-bold font-mono text-slate-900 tabular-nums">
+                <p className="mt-1 text-2xl font-bold font-mono text-white tabular-nums">
                   {dailyCensus.netChange > 0
                     ? `+${dailyCensus.netChange}`
                     : dailyCensus.netChange}
                 </p>
               </div>
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                <p className="text-[11px] font-medium text-slate-600">
+              <div className="rounded-xl border border-slate-200/[0.08] bg-[#0D1320] p-3">
+                <p className="text-[11px] font-medium text-slate-400">
                   Pasien Terisi Saat Ini
                 </p>
-                <p className="mt-1 text-2xl font-bold font-mono text-slate-900 tabular-nums">
+                <p className="mt-1 text-2xl font-bold font-mono text-white tabular-nums">
                   {occupiedBeds.length}
                   <span className="text-xs font-normal text-slate-500"> / 33</span>
                 </p>
@@ -547,26 +547,26 @@ export const ReportExportView: React.FC<ReportExportViewProps> = ({
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-1">
-              <div className="rounded-xl border border-slate-200 p-3.5 space-y-2.5">
-                <h3 className="text-xs font-bold text-teal-900 border-b border-slate-100 pb-1.5">
+              <div className="rounded-xl border border-slate-200/[0.08] bg-[#0D1320] p-3.5 space-y-2.5">
+                <h3 className="text-xs font-bold text-emerald-300 border-b border-slate-200/[0.08] pb-1.5">
                   Daftar Pasien MRS ({dailyCensus.mrsCount})
                 </h3>
                 {dailyCensus.mrsList.length === 0 ? (
-                  <p className="text-xs text-slate-400 italic py-2">
+                  <p className="text-xs text-slate-500 italic py-2">
                     Belum ada pasien masuk pada {formatDateId(dailyCensus.date)}.
                   </p>
                 ) : (
-                  <ul className="divide-y divide-slate-100 text-xs">
+                  <ul className="divide-y divide-slate-200/[0.06] text-xs">
                     {dailyCensus.mrsList.map((item) => (
                       <li
                         key={item.id}
                         className="py-2 flex items-start justify-between gap-2"
                       >
                         <div className="min-w-0">
-                          <p className="font-semibold text-slate-900">
+                          <p className="font-semibold text-white">
                             {item.roomLabel} · {item.bedCode} — {item.patientName}
                           </p>
-                          <p className="text-[11px] text-slate-500 tabular-nums">
+                          <p className="text-[11px] text-slate-400 tabular-nums">
                             {item.mrn} · {item.note}
                             {item.shift ? ` · Sif ${item.shift}` : ''}
                             {item.recordedAt ? ` (${formatTimeId(item.recordedAt)})` : ''}
@@ -577,7 +577,7 @@ export const ReportExportView: React.FC<ReportExportViewProps> = ({
                             type="button"
                             onClick={() => onRemoveMovement(item.id)}
                             aria-label="Hapus catatan MRS"
-                            className="p-1.5 text-slate-400 hover:text-red-600 shrink-0 no-print cursor-pointer"
+                            className="p-1.5 text-slate-400 hover:text-[#FB7185] shrink-0 no-print cursor-pointer"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -588,26 +588,26 @@ export const ReportExportView: React.FC<ReportExportViewProps> = ({
                 )}
               </div>
 
-              <div className="rounded-xl border border-slate-200 p-3.5 space-y-2.5">
-                <h3 className="text-xs font-bold text-amber-900 border-b border-slate-100 pb-1.5">
+              <div className="rounded-xl border border-slate-200/[0.08] bg-[#0D1320] p-3.5 space-y-2.5">
+                <h3 className="text-xs font-bold text-amber-300 border-b border-slate-200/[0.08] pb-1.5">
                   Daftar Pasien KRS ({dailyCensus.krsCount})
                 </h3>
                 {dailyCensus.krsList.length === 0 ? (
-                  <p className="text-xs text-slate-400 italic py-2">
+                  <p className="text-xs text-slate-500 italic py-2">
                     Belum ada pasien keluar pada {formatDateId(dailyCensus.date)}.
                   </p>
                 ) : (
-                  <ul className="divide-y divide-slate-100 text-xs">
+                  <ul className="divide-y divide-slate-200/[0.06] text-xs">
                     {dailyCensus.krsList.map((item) => (
                       <li
                         key={item.id}
                         className="py-2 flex items-start justify-between gap-2"
                       >
                         <div className="min-w-0">
-                          <p className="font-semibold text-slate-900">
+                          <p className="font-semibold text-white">
                             {item.roomLabel} · {item.bedCode} — {item.patientName}
                           </p>
-                          <p className="text-[11px] text-slate-500 tabular-nums">
+                          <p className="text-[11px] text-slate-400 tabular-nums">
                             {item.mrn} · {item.note}
                             {item.shift ? ` · Sif ${item.shift}` : ''}
                             {item.recordedAt ? ` (${formatTimeId(item.recordedAt)})` : ''}
@@ -617,7 +617,7 @@ export const ReportExportView: React.FC<ReportExportViewProps> = ({
                           type="button"
                           onClick={() => onRemoveMovement(item.id)}
                           aria-label="Hapus catatan KRS"
-                          className="p-1.5 text-slate-400 hover:text-red-600 shrink-0 no-print cursor-pointer"
+                          className="p-1.5 text-slate-400 hover:text-[#FB7185] shrink-0 no-print cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -629,46 +629,46 @@ export const ReportExportView: React.FC<ReportExportViewProps> = ({
             </div>
           </section>
 
-          <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 space-y-4">
-            <div className="border-b border-slate-200 pb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <section className="rounded-2xl border border-slate-200/[0.09] bg-[#111827] shadow-[0_12px_32px_rgba(0,0,0,0.45)] sakura-card-top-accent p-5 sm:p-6 space-y-4">
+            <div className="border-b border-slate-200/[0.08] pb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
               <div>
-                <h2 className="text-lg font-bold text-slate-900">
-                  Lembar Ringkasan Serah Terima — Ruangan Sakura (Sakura 1–10 × 3 Bed & Sakura 11–13 × 1 Bed)
+                <h2 className="font-display text-lg sm:text-xl font-bold tracking-tight text-white">
+                  Lembar Ringkasan Serah Terima — Ruangan Sakura (Sakura 1–10 × 3 Bed &amp; Sakura 11–13 × 1 Bed)
                 </h2>
-                <p className="text-xs text-slate-600 mt-1 leading-relaxed">
-                  Tanggal: <strong className="font-mono">{session.date}</strong> · Sif Berjalan:{' '}
-                  <strong>{session.shift}</strong> (Kashift:{' '}
-                  <strong>{session.kashift || '-'}</strong> · Pelaksana 1:{' '}
-                  <strong>{session.perawatPelaksana1 || '-'}</strong> · Pelaksana 2:{' '}
-                  <strong>{session.perawatPelaksana2 || '-'}</strong>)
+                <p className="text-xs text-slate-400 mt-1 leading-relaxed">
+                  Tanggal: <strong className="font-mono text-white">{session.date}</strong> · Sif Berjalan:{' '}
+                  <strong className="text-white">{session.shift}</strong> (Kashift:{' '}
+                  <strong className="text-white">{session.kashift || '-'}</strong> · Pelaksana 1:{' '}
+                  <strong className="text-white">{session.perawatPelaksana1 || '-'}</strong> · Pelaksana 2:{' '}
+                  <strong className="text-white">{session.perawatPelaksana2 || '-'}</strong>)
                   <br />
-                  Sif Berikutnya: <strong>{getNextShiftLabel(session.shift)}</strong> (Kashift:{' '}
-                  <strong>{session.nextKashift || '-'}</strong> · Pelaksana 1:{' '}
-                  <strong>{session.nextPerawatPelaksana1 || '-'}</strong> · Pelaksana 2:{' '}
-                  <strong>{session.nextPerawatPelaksana2 || '-'}</strong>)
+                  Sif Berikutnya: <strong className="text-white">{getNextShiftLabel(session.shift)}</strong> (Kashift:{' '}
+                  <strong className="text-white">{session.nextKashift || '-'}</strong> · Pelaksana 1:{' '}
+                  <strong className="text-white">{session.nextPerawatPelaksana1 || '-'}</strong> · Pelaksana 2:{' '}
+                  <strong className="text-white">{session.nextPerawatPelaksana2 || '-'}</strong>)
                 </p>
               </div>
-              <p className="text-xs font-mono text-slate-700 tabular-nums">
+              <p className="text-xs font-mono text-slate-300 tabular-nums">
                 Terisi: {occupiedBeds.length}/33 · MRS: {shiftDayCensus.mrsCount} · KRS: {shiftDayCensus.krsCount}
               </p>
             </div>
 
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto rounded-xl border border-slate-200/[0.08]">
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-300 text-slate-700 bg-slate-50">
+                  <tr className="border-b border-slate-200/[0.08] text-slate-400 bg-[#0D1320] font-mono uppercase text-[11px]">
                     <th className="py-2.5 px-2.5 font-semibold">Ruang / Bed</th>
-                    <th className="py-2.5 px-2.5 font-semibold">Pasien & Visite Dokter</th>
-                    <th className="py-2.5 px-2.5 font-semibold">Status & TTV</th>
-                    <th className="py-2.5 px-2.5 font-semibold">Ringkasan SBAR & Tindakan Belum Selesai</th>
+                    <th className="py-2.5 px-2.5 font-semibold">Pasien &amp; Visite Dokter</th>
+                    <th className="py-2.5 px-2.5 font-semibold">Status &amp; TTV</th>
+                    <th className="py-2.5 px-2.5 font-semibold">Ringkasan SBAR &amp; Tindakan Belum Selesai</th>
                     <th className="py-2.5 px-2.5 font-semibold">Operan</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-200">
+                <tbody className="divide-y divide-slate-200/[0.06]">
                   {beds.map((bed) => {
                     if (!bed.occupied || !bed.patient) {
                       return (
-                        <tr key={bed.bedNumber} className="text-slate-400">
+                        <tr key={bed.bedNumber} className="text-slate-500">
                           <td className="py-2 px-2.5 font-mono tabular-nums whitespace-nowrap">
                             {bed.roomLabel} · {bed.bedCode}
                           </td>
@@ -687,62 +687,62 @@ export const ReportExportView: React.FC<ReportExportViewProps> = ({
                       realtimeNow
                     );
                     return (
-                      <tr key={bed.bedNumber} className="print-break-inside-avoid align-top">
-                        <td className="py-2.5 px-2.5 font-mono font-bold text-slate-900 whitespace-nowrap tabular-nums">
+                      <tr key={bed.bedNumber} className="print-break-inside-avoid align-top hover:bg-[#161F30]/60">
+                        <td className="py-2.5 px-2.5 font-mono font-bold text-white whitespace-nowrap tabular-nums">
                           {bed.roomLabel}
-                          <span className="block font-normal text-[11px] text-slate-600">
+                          <span className="block font-normal text-[11px] text-slate-400">
                             {bed.bedCode} ({bed.team})
                           </span>
                         </td>
                         <td className="py-2.5 px-2.5 min-w-[210px] space-y-1">
-                          <span className="font-semibold text-slate-900 block">
+                          <span className="font-semibold text-white block">
                             {privacyMasked ? maskPatientName(p.name) : p.name}
                           </span>
-                          <span className="font-mono text-[11px] text-slate-600 block tabular-nums">
+                          <span className="font-mono text-[11px] text-slate-400 block tabular-nums">
                             {privacyMasked ? maskMrn(p.mrn) : p.mrn} · {p.age}th/{p.gender}
                           </span>
-                          <span className="text-[11px] text-slate-600 block tabular-nums">
+                          <span className="text-[11px] text-slate-300 block tabular-nums">
                             Masuk: {formatDateId(p.admittedDate)} ·{' '}
-                            <strong className={stayDuration.isLongStayWarning ? 'text-red-700' : 'text-teal-800'}>
+                            <strong className={stayDuration.isLongStayWarning ? 'text-[#FB7185]' : 'text-emerald-400'}>
                               {stayDuration.formattedDays}
                             </strong>
                             {' · '}
                             <span className="font-mono">{stayDuration.formattedHours}</span>
                           </span>
                           {stayDuration.isLongStayWarning && (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 border border-amber-300 text-[11px] font-semibold text-amber-900">
-                              <AlertTriangle className="w-3 h-3 text-amber-700 shrink-0" />
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-950/60 border border-amber-500/40 text-[11px] font-semibold text-amber-200">
+                              <AlertTriangle className="w-3 h-3 text-amber-300 shrink-0" />
                               <span>Peringatan ≥ 4 hari</span>
                             </span>
                           )}
-                          <span className="text-[11px] text-slate-700 block">
+                          <span className="text-[11px] text-slate-200 block">
                             {p.diagnosis}
                           </span>
-                          <div className="text-[11px] text-slate-600 space-y-0.5 pt-0.5">
+                          <div className="text-[11px] text-slate-400 space-y-0.5 pt-0.5">
                             <span className="block">
                               DPJP: {p.dpjp} —{' '}
-                              <strong className={p.dpjpVisited ? 'text-emerald-700' : 'text-amber-700'}>
+                              <strong className={p.dpjpVisited ? 'text-emerald-400' : 'text-amber-300'}>
                                 {p.dpjpVisited ? 'Sudah Visite' : 'Belum Visite'}
                               </strong>
                             </span>
                             {(p.consultants || []).map((c, idx) => (
                               <span key={idx} className="block">
                                 {c.type}: {c.name} —{' '}
-                                <strong className={c.visited ? 'text-emerald-700' : 'text-amber-700'}>
+                                <strong className={c.visited ? 'text-emerald-400' : 'text-amber-300'}>
                                   {c.visited ? 'Sudah Visite' : 'Belum Visite'}
                                 </strong>
                               </span>
                             ))}
                           </div>
                         </td>
-                        <td className="py-2.5 px-2.5 font-mono text-[11px] whitespace-nowrap tabular-nums">
+                        <td className="py-2.5 px-2.5 font-mono text-[11px] whitespace-nowrap tabular-nums text-slate-300">
                           <span
                             className={`font-sans font-semibold block ${
                               p.acuity === 'Kritis'
-                                ? 'text-red-700'
+                                ? 'text-[#FB7185]'
                                 : p.acuity === 'Observasi'
-                                  ? 'text-amber-700'
-                                  : 'text-emerald-700'
+                                  ? 'text-amber-300'
+                                  : 'text-emerald-400'
                             }`}
                           >
                             {p.acuity} (EWS {ews.score})
@@ -757,37 +757,37 @@ export const ReportExportView: React.FC<ReportExportViewProps> = ({
                             S {p.vitals.temperature.toFixed(1)}°C · SpO2 {p.vitals.spo2}%
                           </span>
                         </td>
-                        <td className="py-2.5 px-2.5 min-w-[260px] space-y-1 text-slate-700">
+                        <td className="py-2.5 px-2.5 min-w-[260px] space-y-1 text-slate-300">
                           {p.safety.hasAllergy && (
-                            <p className="text-red-700 font-semibold">
+                            <p className="text-rose-300 font-semibold">
                               Alergi: {p.safety.allergyNote}
                             </p>
                           )}
                           <p>
-                            <strong>S:</strong> {p.sbar.situation}
+                            <strong className="text-white">S:</strong> {p.sbar.situation}
                           </p>
                           <p>
-                            <strong>B:</strong> {p.sbar.background}
+                            <strong className="text-white">B:</strong> {p.sbar.background}
                           </p>
                           <p>
-                            <strong>A:</strong> {p.sbar.assessment}
+                            <strong className="text-white">A:</strong> {p.sbar.assessment}
                           </p>
                           <p>
-                            <strong>R:</strong> {p.sbar.recommendation}
+                            <strong className="text-rose-300">R:</strong> {p.sbar.recommendation}
                           </p>
                           {p.sbar.pendingTasks.length > 0 && (
-                            <p className="text-amber-800 font-medium">
+                            <p className="text-amber-300 font-medium">
                               <strong>Belum Dilakukan:</strong> {p.sbar.pendingTasks.join('; ')}
                             </p>
                           )}
                         </td>
-                        <td className="py-2.5 px-2.5 whitespace-nowrap">
+                        <td className="py-2.5 px-2.5 whitespace-nowrap font-mono">
                           {bed.handover.verified ? (
-                            <span className="text-emerald-700 font-semibold">
+                            <span className="text-emerald-400 font-semibold">
                               Terverifikasi
                             </span>
                           ) : (
-                            <span className="text-amber-700 font-medium">
+                            <span className="text-amber-300 font-medium">
                               Belum
                             </span>
                           )}

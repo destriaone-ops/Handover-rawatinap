@@ -2,6 +2,18 @@
 
 @layer base {
   :root {
+    color-scheme: dark;
+    --bg: #0B0F17;
+    --ink: #F1F5F9;
+    --accent: #E11D48;
+    --accent-hover: #BE123C;
+    --accent-glow: rgba(225, 29, 72, 0.22);
+    --surface: #111827;
+    --surface-elevated: #161F30;
+    --surface-recessed: #0D1320;
+    --surface-border: rgba(226, 232, 240, 0.09);
+    --input-bg: #0D1320;
+
     --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
     --font-body: "DM Sans", ui-sans-serif, system-ui, sans-serif;
     --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
@@ -9,7 +21,18 @@
 
   html {
     font-family: var(--font-body);
+    background-color: var(--bg);
+    color: var(--ink);
     -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--ink);
+    background-image:
+      radial-gradient(ellipse 80% 50% at 15% -10%, rgba(225, 29, 72, 0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 45% at 85% 110%, rgba(16, 185, 129, 0.05) 0%, transparent 55%);
+    background-attachment: fixed;
   }
 
   h1, h2, h3, h4, .font-display {
@@ -18,6 +41,11 @@
 
   .font-mono {
     font-family: var(--font-mono);
+  }
+
+  select option {
+    background-color: #111827;
+    color: #F1F5F9;
   }
 }
 
@@ -29,13 +57,56 @@
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
+.sakura-card-top-accent {
+  position: relative;
+}
+
+.sakura-card-top-accent::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 20px;
+  right: 20px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(225, 29, 72, 0.7), transparent);
+  pointer-events: none;
+}
+
+/* Subtle dark clinical scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0B0F17;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.22);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.38);
+}
+
 @media print {
+  :root {
+    color-scheme: light;
+  }
   .no-print {
     display: none !important;
   }
   body {
     background: #ffffff !important;
+    background-image: none !important;
     color: #0f172a !important;
+  }
+  section, table, th, td, tr, span, p, h1, h2, h3, strong {
+    background-color: transparent !important;
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
   }
   .print-break-inside-avoid {
     break-inside: avoid;

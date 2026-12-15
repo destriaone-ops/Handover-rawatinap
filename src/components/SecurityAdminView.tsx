@@ -575,77 +575,77 @@ export const SecurityAdminView: React.FC<SecurityAdminViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <section className="rounded-2xl border border-slate-200/[0.09] bg-[#111827] shadow-[0_12px_32px_rgba(0,0,0,0.45)] sakura-card-top-accent p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="space-y-1">
-          <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-            <ShieldCheck className="w-5 h-5 text-teal-700" />
+          <h2 className="font-display text-xl font-bold tracking-tight text-white flex items-center gap-2">
+            <ShieldCheck className="w-5 h-5 text-[#FB7185]" />
             <span>
               {isOwner
                 ? 'Pusat Keamanan, Kerahasiaan Pasien & Akun Perawat'
                 : 'Keamanan Akun & Kerahasiaan Pasien'}
             </span>
           </h2>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-400">
             {isOwner
               ? 'Kelola akun login perawat (cukup username & password), atur kebijakan kerahasiaan pasien, dan pantau log akses.'
               : 'Kelola password akun Anda dan tinjau kebijakan kerahasiaan Ruangan Sakura.'}
           </p>
         </div>
 
-        <div className="px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs shrink-0">
-          <span className="font-bold text-slate-900 block">{user?.fullName}</span>
-          <span className="text-slate-500 font-mono">
+        <div className="px-3.5 py-2 rounded-xl bg-[#0D1320] border border-slate-200/[0.08] text-xs shrink-0">
+          <span className="font-semibold text-white block">{user?.fullName}</span>
+          <span className="text-slate-400 font-mono">
             @{user?.username} · {user?.position}
           </span>
         </div>
       </section>
 
       {isOwner && (
-        <div className="rounded-2xl border border-teal-200 bg-teal-50/70 p-4 text-xs text-teal-950 space-y-1">
-          <p className="font-bold text-teal-900">
+        <div className="rounded-2xl border border-emerald-500/35 bg-emerald-950/35 p-4 text-xs text-emerald-100 space-y-1">
+          <p className="font-bold text-emerald-300">
             Penyimpanan Permanen Cloud Firestore Aktif
           </p>
-          <p className="leading-relaxed text-teal-900">
+          <p className="leading-relaxed text-emerald-100/85">
             Seluruh akun ({staffAccounts.length} akun perawat) dan data 33 bed tersimpan permanen di Cloud Firestore. Perawat selain Owner cukup login menggunakan username &amp; password, dan keluar sesi tidak pernah menghapus data atau akun yang sudah ada.
           </p>
         </div>
       )}
 
       {isOwner && emailPasswordEnabled === false && (
-        <div className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-xs text-amber-950 space-y-2">
+        <div className="rounded-2xl border border-amber-500/40 bg-amber-950/45 p-4 text-xs text-amber-100 space-y-2">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <p className="font-bold text-amber-950">
+            <p className="font-bold text-amber-200">
               Aktivasi Login Perawat Tanpa Email Owner (1x Pengaturan Firebase)
             </p>
             <button
               type="button"
               onClick={() => void refreshProviderStatus()}
               disabled={checkingProvider}
-              className="px-3 py-1.5 rounded-lg border border-amber-400 bg-white text-amber-900 font-semibold hover:bg-amber-100 cursor-pointer shrink-0"
+              className="px-3 py-1.5 rounded-lg border border-amber-400/50 bg-[#0D1320] text-amber-200 font-semibold hover:bg-amber-950/60 cursor-pointer shrink-0"
             >
               {checkingProvider ? 'Memeriksa...' : 'Periksa Status Lagi'}
             </button>
           </div>
-          <p className="leading-relaxed">
-            Agar perawat yang sudah dibuatkan akun dapat masuk langsung dari HP/laptop mereka hanya dengan <strong>Username &amp; Password</strong> (tanpa login email Owner), aktifkan metode <strong>Email/Password</strong> di Firebase Console:
+          <p className="leading-relaxed text-amber-100/90">
+            Agar perawat yang sudah dibuatkan akun dapat masuk langsung dari HP/laptop mereka hanya dengan <strong className="text-white">Username &amp; Password</strong> (tanpa login email Owner), aktifkan metode <strong className="text-white">Email/Password</strong> di Firebase Console:
           </p>
-          <p className="font-mono text-[11px] bg-white/80 border border-amber-200 rounded-lg px-3 py-2 break-all">
+          <p className="font-mono text-[11px] bg-[#0D1320] border border-amber-500/30 rounded-lg px-3 py-2 break-all text-amber-200">
             https://console.firebase.google.com/project/{FIREBASE_PROJECT_ID}/authentication/providers → Sign-in method → Email/Password → Enable → Save
           </p>
-          <p className="text-[11px] text-amber-900">
-            Setelah diaktifkan, klik <strong>Periksa Status Lagi</strong> lalu klik <strong>Aktifkan PW</strong> pada akun perawat lama yang belum terhubung lintas perangkat.
+          <p className="text-[11px] text-amber-200/85">
+            Setelah diaktifkan, klik <strong className="text-white">Periksa Status Lagi</strong> lalu klik <strong className="text-white">Aktifkan PW</strong> pada akun perawat lama yang belum terhubung lintas perangkat.
           </p>
         </div>
       )}
 
       {/* Optional Legacy Server Data Recovery Banner */}
       {isOwner && legacyStatus?.hasLegacyWard && (
-        <section className="rounded-2xl border border-amber-300 bg-amber-50 p-5 space-y-3">
+        <section className="rounded-2xl border border-amber-500/40 bg-amber-950/45 p-5 space-y-3">
           <div>
-            <h3 className="text-sm font-bold text-amber-950">
+            <h3 className="text-sm font-bold text-amber-200">
               Ditemukan Data Server Lama ({legacyStatus.occupiedCount} Bed Terisi)
             </h3>
-            <p className="text-xs text-amber-900 mt-0.5">
+            <p className="text-xs text-amber-100/80 mt-0.5">
               Masukkan username &amp; password Owner lama Anda untuk memindahkan data lama ke Cloud Firestore tanpa kehilangan satu pun pasien.
             </p>
           </div>
@@ -656,7 +656,7 @@ export const SecurityAdminView: React.FC<SecurityAdminViewProps> = ({
               onChange={(e) => setLegacyUser(e.target.value)}
               placeholder="Username Owner lama..."
               required
-              className="min-h-[40px] px-3 py-1.5 rounded-xl border border-amber-300 bg-white text-xs font-mono"
+              className="min-h-[40px] px-3 py-1.5 rounded-xl border border-slate-200/15 bg-[#0D1320] text-xs font-mono text-white placeholder:text-slate-500 focus:outline-none focus:border-[#E11D48]"
             />
             <input
               type="password"
@@ -664,34 +664,34 @@ export const SecurityAdminView: React.FC<SecurityAdminViewProps> = ({
               onChange={(e) => setLegacyPass(e.target.value)}
               placeholder="Password Owner lama..."
               required
-              className="min-h-[40px] px-3 py-1.5 rounded-xl border border-amber-300 bg-white text-xs"
+              className="min-h-[40px] px-3 py-1.5 rounded-xl border border-slate-200/15 bg-[#0D1320] text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-[#E11D48]"
             />
             <button
               type="submit"
               disabled={migratingLegacy}
-              className="min-h-[40px] px-4 py-1.5 rounded-xl bg-amber-800 text-white text-xs font-semibold hover:bg-amber-900 cursor-pointer"
+              className="min-h-[40px] px-4 py-1.5 rounded-xl bg-[#E11D48] hover:bg-[#BE123C] text-white text-xs font-semibold cursor-pointer"
             >
               {migratingLegacy ? 'Memindahkan...' : 'Pulihkan ke Cloud Firestore'}
             </button>
           </form>
-          {legacyMsg && <p className="text-xs font-semibold text-amber-950">{legacyMsg}</p>}
+          {legacyMsg && <p className="text-xs font-semibold text-amber-200">{legacyMsg}</p>}
         </section>
       )}
 
       {/* Owner Section: Workstation Staff Accounts (Username + Password) */}
       {isOwner && (
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 space-y-5">
-          <div className="border-b border-slate-100 pb-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <section className="rounded-2xl border border-slate-200/[0.09] bg-[#111827] shadow-[0_12px_32px_rgba(0,0,0,0.45)] sakura-card-top-accent p-5 space-y-5">
+          <div className="border-b border-slate-200/[0.08] pb-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                <UserPlus className="w-4 h-4 text-teal-700" />
+              <h3 className="font-display text-lg font-bold tracking-tight text-white flex items-center gap-2">
+                <UserPlus className="w-4 h-4 text-[#FB7185]" />
                 <span>Akun Perawat Ruangan (Login Username &amp; Password)</span>
               </h3>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-slate-400 mt-0.5">
                 Perawat selain Owner cukup login memakai username &amp; password di bawah ini tanpa memasukkan email Owner.
               </p>
             </div>
-            <span className="text-xs font-mono font-semibold text-teal-800 tabular-nums">
+            <span className="text-xs font-mono font-semibold text-emerald-400 tabular-nums">
               {staffAccounts.filter((n) => n.active).length} Aktif / {staffAccounts.length} Total
             </span>
           </div>
@@ -701,7 +701,7 @@ export const SecurityAdminView: React.FC<SecurityAdminViewProps> = ({
             className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3"
           >
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-medium text-slate-300 mb-1">
                 Nama Lengkap Perawat
               </label>
               <input
@@ -711,12 +711,12 @@ export const SecurityAdminView: React.FC<SecurityAdminViewProps> = ({
                 required
                 minLength={3}
                 placeholder="Ns. Ratna Sari, S.Kep"
-                className="w-full min-h-[42px] px-3 py-1.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-teal-700"
+                className="w-full min-h-[42px] px-3 py-1.5 rounded-xl border border-slate-200/[0.1] bg-[#0D1320] text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-[#E11D48]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-medium text-slate-300 mb-1">
                 Username Login
               </label>
               <input
@@ -726,12 +726,12 @@ export const SecurityAdminView: React.FC<SecurityAdminViewProps> = ({
                 required
                 minLength={3}
                 placeholder="ratna.sakura"
-                className="w-full min-h-[42px] px-3 py-1.5 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:border-teal-700"
+                className="w-full min-h-[42px] px-3 py-1.5 rounded-xl border border-slate-200/[0.1] bg-[#0D1320] text-sm font-mono text-white placeholder:text-slate-500 focus:outline-none focus:border-[#E11D48]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-xs font-medium text-slate-300 mb-1">
                 Jabatan Perawat
               </label>
               <select
@@ -741,7 +741,7 @@ export const SecurityAdminView: React.FC<SecurityAdminViewProps> = ({
                     e.target.value as 'Kepala Ruangan' | 'Kashift' | 'Perawat Pelaksana'
                   )
                 }
-                className="w-full min-h-[42px] px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:border-teal-700"
+                className="w-full min-h-[42px] px-3 py-1.5 rounded-xl border border-slate-200/[0.1] bg-[#0D1320] text-sm text-white focus:outline-none focus:border-[#E11D48]"
               >
                 <option value="Perawat Pelaksana">Perawat Pelaksana</option>
                 <option value="Kashift">Kashift</option>
@@ -751,13 +751,13 @@ export const SecurityAdminView: React.FC<SecurityAdminViewProps> = ({
 
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label className="block text-xs font-semibold text-slate-700">
+                <label className="block text-xs font-medium text-slate-300">
                   Password Awal (Min. 8)
                 </label>
                 <button
                   type="button"
                   onClick={() => setNursePassword(generateSecurePassword(10))}
-                  className="text-[11px] font-semibold text-teal-700 hover:underline cursor-pointer"
+                  className="text-[11px] font-semibold text-rose-300 hover:underline cursor-pointer"
                 >
                   Buat Acak
                 </button>
@@ -770,12 +770,12 @@ export const SecurityAdminView: React.FC<SecurityAdminViewProps> = ({
                   required
                   minLength={8}
                   placeholder="Min. 8 karakter"
-                  className="w-full min-h-[42px] pl-3 pr-9 py-1.5 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:border-teal-700"
+                  className="w-full min-h-[42px] pl-3 pr-9 py-1.5 rounded-xl border border-slate-200/[0.1] bg-[#0D1320] text-sm font-mono text-white placeholder:text-slate-500 focus:outline-none focus:border-[#E11D48]"
                 />
                 <button
                   type="button"
                   onClick={() => setShowNursePw((v) => !v)}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 cursor-pointer"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-white cursor-pointer"
                 >
                   {showNursePw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -786,7 +786,7 @@ export const SecurityAdminView: React.FC<SecurityAdminViewProps> = ({
               <button
                 type="submit"
                 disabled={creatingNurse}
-                className="w-full min-h-[42px] px-4 py-2 rounded-xl bg-teal-700 text-white text-xs font-semibold hover:bg-teal-800 disabled:opacity-60 flex items-center justify-center gap-1.5 cursor-pointer"
+                className="w-full min-h-[42px] px-4 py-2 rounded-xl bg-[#E11D48] hover:bg-[#BE123C] text-white font-display text-xs font-semibold shadow-[0_6px_16px_rgba(225,29,72,0.28)] disabled:opacity-60 flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <UserPlus className="w-4 h-4" />
                 <span>{creatingNurse ? 'Menyimpan...' : 'Buat Akun Perawat'}</span>
@@ -795,30 +795,30 @@ export const SecurityAdminView: React.FC<SecurityAdminViewProps> = ({
           </form>
 
           {createNurseError && (
-            <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs font-medium text-red-700">
+            <div className="p-3 rounded-xl bg-red-950/60 border border-[#E11D48]/50 text-xs font-medium text-red-200">
               {createNurseError}
             </div>
           )}
 
           {createdCredential && (
-            <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="text-xs text-emerald-950 space-y-1">
-                <p className="font-bold">
+            <div className="p-4 rounded-xl bg-emerald-950/50 border border-emerald-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="text-xs text-emerald-100 space-y-1">
+                <p className="font-bold text-emerald-300">
                   Akun perawat berhasil disimpan permanen di cloud! Berikan kredensial ini:
                 </p>
                 <p className="font-mono">
-                  Nama: <strong>{createdCredential.fullName}</strong> ({createdCredential.position}) · Username:{' '}
-                  <strong>{createdCredential.username}</strong> · Password:{' '}
-                  <strong>{createdCredential.password}</strong>
+                  Nama: <strong className="text-white">{createdCredential.fullName}</strong> ({createdCredential.position}) · Username:{' '}
+                  <strong className="text-white">{createdCredential.username}</strong> · Password:{' '}
+                  <strong className="text-white">{createdCredential.password}</strong>
                 </p>
                 {createdCredential.multiDeviceNote && (
-                  <p className="text-[11px] text-amber-800">{createdCredential.multiDeviceNote}</p>
+                  <p className="text-[11px] text-amber-300">{createdCredential.multiDeviceNote}</p>
                 )}
               </div>
               <button
                 type="button"
                 onClick={handleCopyCredential}
-                className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-emerald-700 text-white text-xs font-semibold hover:bg-emerald-800 flex items-center gap-1.5 shrink-0 cursor-pointer"
+                className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 flex items-center gap-1.5 shrink-0 cursor-pointer"
               >
                 {copiedCred ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                 <span>{copiedCred ? 'Tersalin!' : 'Salin Kredensial'}</span>
@@ -827,12 +827,12 @@ export const SecurityAdminView: React.FC<SecurityAdminViewProps> = ({
           )}
 
           {resetNotice && (
-            <div className="p-3.5 rounded-xl bg-teal-50 border border-teal-200 flex items-center justify-between gap-2 text-xs text-teal-900">
+            <div className="p-3.5 rounded-xl bg-emerald-950/45 border border-emerald-500/35 flex items-center justify-between gap-2 text-xs text-emerald-100">
               <span className="font-mono">{resetNotice}</span>
               <button
                 type="button"
                 onClick={() => setResetNotice(null)}
-                className="text-xs font-semibold underline cursor-pointer"
+                className="text-xs font-semibold text-white underline cursor-pointer"
               >
                 Tutup
               </button>
@@ -842,10 +842,10 @@ export const SecurityAdminView: React.FC<SecurityAdminViewProps> = ({
           {resetTarget && (
             <form
               onSubmit={handleResetStaffPasswordSubmit}
-              className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-end gap-3"
+              className="p-4 rounded-xl bg-[#0D1320] border border-slate-200/[0.1] flex flex-col sm:flex-row sm:items-end gap-3"
             >
               <div className="flex-1">
-                <label className="block text-xs font-semibold text-slate-800 mb-1">
+                <label className="block text-xs font-medium text-slate-300 mb-1">
                   Password Baru untuk {resetTarget.fullName} (@{resetTarget.username})
                 </label>
                 <input
@@ -855,19 +855,19 @@ export const SecurityAdminView: React.FC<SecurityAdminViewProps> = ({
                   required
                   minLength={8}
                   placeholder="Minimal 8 karakter..."
-                  className="w-full min-h-[40px] px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-mono focus:outline-none focus:border-teal-700"
+                  className="w-full min-h-[40px] px-3 py-1.5 rounded-xl border border-slate-200/[0.1] bg-[#111827] text-xs font-mono text-white placeholder:text-slate-500 focus:outline-none focus:border-[#E11D48]"
                 />
               </div>
               <button
                 type="button"
                 onClick={() => setResetPasswordVal(generateSecurePassword(10))}
-                className="min-h-[40px] px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700 cursor-pointer"
+                className="min-h-[40px] px-3 py-1.5 rounded-xl border border-slate-200/15 bg-[#111827] text-xs font-semibold text-slate-200 hover:bg-[#161F30] cursor-pointer"
               >
                 Buat Acak
               </button>
               <button
                 type="submit"
-                className="min-h-[40px] px-4 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-semibold cursor-pointer"
+                className="min-h-[40px] px-4 py-1.5 rounded-xl bg-[#E11D48] hover:bg-[#BE123C] text-white text-xs font-semibold cursor-pointer"
               >
                 Simpan Password Baru
               </button>
@@ -877,16 +877,16 @@ export const SecurityAdminView: React.FC<SecurityAdminViewProps> = ({
                   setResetTarget(null);
                   setResetPasswordVal('');
                 }}
-                className="min-h-[40px] px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs text-slate-600 cursor-pointer"
+                className="min-h-[40px] px-3 py-1.5 rounded-xl border border-slate-200/15 bg-[#111827] text-xs text-slate-300 hover:text-white cursor-pointer"
               >
                 Batal
               </button>
             </form>
           )}
 
-          <div className="overflow-x-auto rounded-xl border border-slate-200">
+          <div className="overflow-x-auto rounded-xl border border-slate-200/[0.08]">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
+              <thead className="bg-[#0D1320] border-b border-slate-200/[0.08] text-slate-400 font-mono uppercase text-[11px]">
                 <tr>
                   <th className="py-2.5 px-3.5 font-semibold">Nama &amp; Username</th>
                   <th className="py-2.5 px-3.5 font-semibold">Jabatan</th>
@@ -895,25 +895,25 @@ export const SecurityAdminView: React.FC<SecurityAdminViewProps> = ({
                   <th className="py-2.5 px-3.5 font-semibold text-right">Aksi Owner</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-slate-200/[0.06]">
                 {staffAccounts.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="py-6 text-center text-slate-400">
+                    <td colSpan={5} className="py-6 text-center text-slate-500">
                       Belum ada akun perawat perangkat ruang. Tambahkan lewat formulir di atas bila perawat login bergantian di satu komputer ruangan.
                     </td>
                   </tr>
                 ) : (
                   staffAccounts.map((acc) => (
-                    <tr key={acc.id} className="hover:bg-slate-50/60">
+                    <tr key={acc.id} className="hover:bg-[#161F30]/60">
                       <td className="py-2.5 px-3.5">
-                        <span className="font-bold text-slate-900 block">{acc.fullName}</span>
-                        <span className="font-mono text-[11px] text-slate-500">
+                        <span className="font-semibold text-white block">{acc.fullName}</span>
+                        <span className="font-mono text-[11px] text-slate-400">
                           @{acc.username}
                         </span>
                       </td>
                       <td className="py-2.5 px-3.5">
                         {acc.role === 'owner' ? (
-                          <span className="font-semibold text-teal-800">{acc.position}</span>
+                          <span className="font-semibold text-rose-300">{acc.position}</span>
                         ) : (
                           <select
                             aria-label={`Jabatan ${acc.fullName}`}
@@ -927,7 +927,7 @@ export const SecurityAdminView: React.FC<SecurityAdminViewProps> = ({
                                   | 'Perawat Pelaksana'
                               )
                             }
-                            className="px-2 py-1 rounded-lg border border-slate-200 bg-white text-xs font-semibold focus:outline-none focus:border-teal-700 cursor-pointer"
+                            className="px-2 py-1 rounded-lg border border-slate-200/[0.1] bg-[#0D1320] text-xs font-semibold text-white focus:outline-none focus:border-[#E11D48] cursor-pointer"
                           >
                             <option value="Perawat Pelaksana">Perawat Pelaksana</option>
                             <option value="Kashift">Kashift</option>
@@ -938,22 +938,22 @@ export const SecurityAdminView: React.FC<SecurityAdminViewProps> = ({
                       <td className="py-2.5 px-3.5">
                         {acc.active ? (
                           <div className="space-y-0.5">
-                            <span className="text-emerald-700 font-semibold block">Aktif</span>
+                            <span className="text-emerald-400 font-semibold block">Aktif</span>
                             {acc.authUid ? (
-                              <span className="text-[10px] text-teal-700 font-medium block">
+                              <span className="text-[10px] text-emerald-300/80 font-medium block">
                                 Lintas Perangkat Siap
                               </span>
                             ) : (
-                              <span className="text-[10px] text-amber-700 font-medium block">
+                              <span className="text-[10px] text-amber-300 font-medium block">
                                 Perlu Aktivasi Lintas Perangkat
                               </span>
                             )}
                           </div>
                         ) : (
-                          <span className="text-red-700 font-semibold">Nonaktif</span>
+                          <span className="text-[#FB7185] font-semibold">Nonaktif</span>
                         )}
                       </td>
-                      <td className="py-2.5 px-3.5 font-mono text-[11px] text-slate-500 tabular-nums">
+                      <td className="py-2.5 px-3.5 font-mono text-[11px] text-slate-400 tabular-nums">
                         {acc.lastLoginAt
                           ? `${formatDateId(acc.lastLoginAt.slice(0, 10))} · ${formatTimeId(acc.lastLoginAt)}`
                           : 'Belum pernah'}
@@ -964,14 +964,14 @@ export const SecurityAdminView: React.FC<SecurityAdminViewProps> = ({
                             <button
                               type="button"
                               onClick={() => void handleDeleteStaff(acc)}
-                              className="px-2.5 py-1 rounded-lg bg-red-700 text-white text-[11px] font-semibold cursor-pointer"
+                              className="px-2.5 py-1 rounded-lg bg-[#E11D48] hover:bg-[#BE123C] text-white text-[11px] font-semibold cursor-pointer"
                             >
                               Ya, Hapus
                             </button>
                             <button
                               type="button"
                               onClick={() => setConfirmDeleteId(null)}
-                              className="px-2.5 py-1 rounded-lg border border-slate-300 text-[11px] text-slate-700 cursor-pointer"
+                              className="px-2.5 py-1 rounded-lg border border-slate-200/15 bg-[#0D1320] text-[11px] text-slate-300 cursor-pointer"
                             >
                               Batal
                             </button>
@@ -985,7 +985,7 @@ export const SecurityAdminView: React.FC<SecurityAdminViewProps> = ({
                                 setResetPasswordVal(generateSecurePassword(10));
                                 setResetNotice(null);
                               }}
-                              className="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-[11px] font-semibold text-slate-700 hover:bg-slate-50 inline-flex items-center gap-1 cursor-pointer"
+                              className="px-2.5 py-1.5 rounded-lg border border-slate-200/15 bg-[#0D1320] text-[11px] font-semibold text-slate-200 hover:bg-[#161F30] inline-flex items-center gap-1 cursor-pointer"
                             >
                               <KeyRound className="w-3 h-3" />
                               <span>{acc.authUid ? 'Reset PW' : 'Aktifkan PW'}</span>
@@ -995,8 +995,8 @@ export const SecurityAdminView: React.FC<SecurityAdminViewProps> = ({
                               onClick={() => void handleToggleStaffActive(acc)}
                               className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer ${
                                 acc.active
-                                  ? 'border-amber-300 text-amber-800 bg-amber-50/60 hover:bg-amber-100'
-                                  : 'border-emerald-300 text-emerald-800 bg-emerald-50/60 hover:bg-emerald-100'
+                                  ? 'border-amber-500/40 text-amber-200 bg-amber-950/50 hover:bg-amber-950/70'
+                                  : 'border-emerald-500/40 text-emerald-200 bg-emerald-950/50 hover:bg-emerald-950/70'
                               }`}
                             >
                               {acc.active ? (
@@ -1016,7 +1016,7 @@ export const SecurityAdminView: React.FC<SecurityAdminViewProps> = ({
                                 type="button"
                                 onClick={() => setConfirmDeleteId(acc.id)}
                                 aria-label={`Hapus akun ${acc.fullName}`}
-                                className="p-1.5 text-slate-400 hover:text-red-600 cursor-pointer"
+                                className="p-1.5 text-slate-400 hover:text-[#FB7185] cursor-pointer"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>
@@ -1036,20 +1036,20 @@ export const SecurityAdminView: React.FC<SecurityAdminViewProps> = ({
       {/* Security Policy & Change Password Grid */}
       <div className={`grid grid-cols-1 ${isOwner ? 'lg:grid-cols-2' : ''} gap-5`}>
         {isOwner && (
-          <section className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4">
-            <div className="border-b border-slate-100 pb-3">
-              <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                <Lock className="w-4 h-4 text-teal-700" />
+          <section className="rounded-2xl border border-slate-200/[0.09] bg-[#111827] shadow-[0_12px_32px_rgba(0,0,0,0.45)] sakura-card-top-accent p-5 space-y-4">
+            <div className="border-b border-slate-200/[0.08] pb-3">
+              <h3 className="font-display text-lg font-bold tracking-tight text-white flex items-center gap-2">
+                <Lock className="w-4 h-4 text-[#FB7185]" />
                 <span>Kebijakan Kerahasiaan Pasien (Owner)</span>
               </h3>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-slate-400 mt-0.5">
                 Atur perlindungan layar ruang jaga dan batasan unduhan data medis pasien.
               </p>
             </div>
 
             <div className="space-y-3 text-xs">
               <div>
-                <label className="block font-semibold text-slate-700 mb-1">
+                <label className="block font-medium text-slate-300 mb-1">
                   Kunci Layar Otomatis Saat Tidak Ada Aktivitas
                 </label>
                 <select
@@ -1057,7 +1057,7 @@ export const SecurityAdminView: React.FC<SecurityAdminViewProps> = ({
                   onChange={(e) =>
                     setPolicyDraft({ ...policyDraft, autoLockMinutes: Number(e.target.value) })
                   }
-                  className="w-full min-h-[42px] px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:border-teal-700"
+                  className="w-full min-h-[42px] px-3 py-1.5 rounded-xl border border-slate-200/[0.1] bg-[#0D1320] text-sm text-white focus:outline-none focus:border-[#E11D48]"
                 >
                   <option value={5}>Otomatis kunci setelah 5 menit</option>
                   <option value={10}>Otomatis kunci setelah 10 menit</option>
@@ -1068,58 +1068,58 @@ export const SecurityAdminView: React.FC<SecurityAdminViewProps> = ({
                 </select>
               </div>
 
-              <label className="flex items-start gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50/50 cursor-pointer">
+              <label className="flex items-start gap-3 p-3 rounded-xl border border-slate-200/[0.08] bg-[#0D1320] cursor-pointer hover:bg-[#161F30]">
                 <input
                   type="checkbox"
                   checked={policyDraft.defaultPrivacyMask}
                   onChange={(e) =>
                     setPolicyDraft({ ...policyDraft, defaultPrivacyMask: e.target.checked })
                   }
-                  className="w-4 h-4 mt-0.5 accent-teal-700"
+                  className="w-4 h-4 mt-0.5 accent-[#E11D48]"
                 />
                 <div>
-                  <span className="font-semibold text-slate-900 block">
+                  <span className="font-semibold text-white block">
                     Samarkan Nama &amp; No. RM Pasien secara Default
                   </span>
-                  <span className="text-slate-500">
+                  <span className="text-slate-400">
                     Nama pasien tampil tersamar (misal Tn. A*** S***) di papan bed untuk mencegah intipan pihak luar.
                   </span>
                 </div>
               </label>
 
-              <label className="flex items-start gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50/50 cursor-pointer">
+              <label className="flex items-start gap-3 p-3 rounded-xl border border-slate-200/[0.08] bg-[#0D1320] cursor-pointer hover:bg-[#161F30]">
                 <input
                   type="checkbox"
                   checked={policyDraft.allowNurseExport}
                   onChange={(e) =>
                     setPolicyDraft({ ...policyDraft, allowNurseExport: e.target.checked })
                   }
-                  className="w-4 h-4 mt-0.5 accent-teal-700"
+                  className="w-4 h-4 mt-0.5 accent-[#E11D48]"
                 />
                 <div>
-                  <span className="font-semibold text-slate-900 block">
+                  <span className="font-semibold text-white block">
                     Izinkan Perawat Unduh Excel (.xlsx), PDF (.pdf) &amp; Salin WhatsApp
                   </span>
-                  <span className="text-slate-500">
+                  <span className="text-slate-400">
                     Jika dimatikan, hanya akun Owner yang dapat mengekspor atau menyalin rekap pasien.
                   </span>
                 </div>
               </label>
 
-              <label className="flex items-start gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50/50 cursor-pointer">
+              <label className="flex items-start gap-3 p-3 rounded-xl border border-slate-200/[0.08] bg-[#0D1320] cursor-pointer hover:bg-[#161F30]">
                 <input
                   type="checkbox"
                   checked={policyDraft.allowNurseJsonBackup}
                   onChange={(e) =>
                     setPolicyDraft({ ...policyDraft, allowNurseJsonBackup: e.target.checked })
                   }
-                  className="w-4 h-4 mt-0.5 accent-teal-700"
+                  className="w-4 h-4 mt-0.5 accent-[#E11D48]"
                 />
                 <div>
-                  <span className="font-semibold text-slate-900 block">
+                  <span className="font-semibold text-white block">
                     Izinkan Perawat Unduh / Impor File Backup Mentah (.json)
                   </span>
-                  <span className="text-slate-500">
+                  <span className="text-slate-400">
                     Disarankan tetap mati agar database lengkap pasien hanya bisa dibackup oleh Owner.
                   </span>
                 </div>
@@ -1127,13 +1127,13 @@ export const SecurityAdminView: React.FC<SecurityAdminViewProps> = ({
             </div>
 
             <div className="flex items-center justify-between pt-1">
-              <span className="text-xs font-semibold text-emerald-700">
+              <span className="text-xs font-semibold text-emerald-400">
                 {policySaved ? 'Kebijakan keamanan tersimpan!' : ''}
               </span>
               <button
                 type="button"
                 onClick={() => void handleSavePolicy()}
-                className="min-h-[42px] px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-teal-800 cursor-pointer"
+                className="min-h-[42px] px-4 py-2 rounded-xl bg-[#E11D48] hover:bg-[#BE123C] text-white font-display text-xs font-semibold shadow-[0_6px_16px_rgba(225,29,72,0.28)] cursor-pointer"
               >
                 Simpan Kebijakan Keamanan
               </button>
@@ -1143,20 +1143,20 @@ export const SecurityAdminView: React.FC<SecurityAdminViewProps> = ({
 
         {/* Change Own Staff Password */}
         {hasStaffAccountForCurrentUser && (
-          <section className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4">
-            <div className="border-b border-slate-100 pb-3">
-              <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                <KeyRound className="w-4 h-4 text-teal-700" />
+          <section className="rounded-2xl border border-slate-200/[0.09] bg-[#111827] shadow-[0_12px_32px_rgba(0,0,0,0.45)] sakura-card-top-accent p-5 space-y-4">
+            <div className="border-b border-slate-200/[0.08] pb-3">
+              <h3 className="font-display text-lg font-bold tracking-tight text-white flex items-center gap-2">
+                <KeyRound className="w-4 h-4 text-[#FB7185]" />
                 <span>Ganti Password Akun Saya</span>
               </h3>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-slate-400 mt-0.5">
                 Perbarui password perangkat ruang jaga Anda demi keamanan akses pribadi.
               </p>
             </div>
 
             <form onSubmit={handleChangeOwnPassword} className="space-y-3">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-slate-300 mb-1">
                   Password Saat Ini
                 </label>
                 <input
@@ -1164,12 +1164,12 @@ export const SecurityAdminView: React.FC<SecurityAdminViewProps> = ({
                   value={currentPw}
                   onChange={(e) => setCurrentPw(e.target.value)}
                   required
-                  className="w-full min-h-[42px] px-3 py-1.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-teal-700"
+                  className="w-full min-h-[42px] px-3 py-1.5 rounded-xl border border-slate-200/[0.1] bg-[#0D1320] text-sm text-white focus:outline-none focus:border-[#E11D48]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-slate-300 mb-1">
                   Password Baru (Minimal 8 Karakter)
                 </label>
                 <input
@@ -1178,12 +1178,12 @@ export const SecurityAdminView: React.FC<SecurityAdminViewProps> = ({
                   onChange={(e) => setNewPw(e.target.value)}
                   required
                   minLength={8}
-                  className="w-full min-h-[42px] px-3 py-1.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-teal-700"
+                  className="w-full min-h-[42px] px-3 py-1.5 rounded-xl border border-slate-200/[0.1] bg-[#0D1320] text-sm text-white focus:outline-none focus:border-[#E11D48]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-slate-300 mb-1">
                   Ulangi Password Baru
                 </label>
                 <input
@@ -1192,7 +1192,7 @@ export const SecurityAdminView: React.FC<SecurityAdminViewProps> = ({
                   onChange={(e) => setConfirmNewPw(e.target.value)}
                   required
                   minLength={8}
-                  className="w-full min-h-[42px] px-3 py-1.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-teal-700"
+                  className="w-full min-h-[42px] px-3 py-1.5 rounded-xl border border-slate-200/[0.1] bg-[#0D1320] text-sm text-white focus:outline-none focus:border-[#E11D48]"
                 />
               </div>
 
@@ -1200,8 +1200,8 @@ export const SecurityAdminView: React.FC<SecurityAdminViewProps> = ({
                 <div
                   className={`p-3 rounded-xl text-xs font-medium border ${
                     pwMsg.type === 'ok'
-                      ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-                      : 'bg-red-50 border-red-200 text-red-700'
+                      ? 'bg-emerald-950/60 border-emerald-500/40 text-emerald-200'
+                      : 'bg-red-950/60 border-[#E11D48]/50 text-red-200'
                   }`}
                 >
                   {pwMsg.text}
@@ -1210,7 +1210,7 @@ export const SecurityAdminView: React.FC<SecurityAdminViewProps> = ({
 
               <button
                 type="submit"
-                className="min-h-[42px] px-4 py-2 rounded-xl bg-teal-700 text-white text-xs font-semibold hover:bg-teal-800 cursor-pointer"
+                className="min-h-[42px] px-4 py-2 rounded-xl bg-[#E11D48] hover:bg-[#BE123C] text-white font-display text-xs font-semibold shadow-[0_6px_16px_rgba(225,29,72,0.28)] cursor-pointer"
               >
                 Perbarui Password
               </button>
@@ -1221,14 +1221,14 @@ export const SecurityAdminView: React.FC<SecurityAdminViewProps> = ({
 
       {/* Owner Section: Security & Access Audit Log */}
       {isOwner && (
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+        <section className="rounded-2xl border border-slate-200/[0.09] bg-[#111827] shadow-[0_12px_32px_rgba(0,0,0,0.45)] sakura-card-top-accent p-5 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200/[0.08] pb-3">
             <div>
-              <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                <History className="w-4 h-4 text-teal-700" />
+              <h3 className="font-display text-lg font-bold tracking-tight text-white flex items-center gap-2">
+                <History className="w-4 h-4 text-[#FB7185]" />
                 <span>Log Audit Akses &amp; Aktivitas Keamanan</span>
               </h3>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-slate-400 mt-0.5">
                 Mencatat setiap akses login, perubahan data pasien, KRS, ekspor laporan, dan pengelolaan akun.
               </p>
             </div>
@@ -1238,12 +1238,12 @@ export const SecurityAdminView: React.FC<SecurityAdminViewProps> = ({
                 value={auditFilter}
                 onChange={(e) => setAuditFilter(e.target.value)}
                 placeholder="Cari nama/aktivitas..."
-                className="min-h-[38px] px-3 py-1.5 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-teal-700"
+                className="min-h-[38px] px-3 py-1.5 rounded-xl border border-slate-200/[0.1] bg-[#0D1320] text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-[#E11D48]"
               />
               <button
                 type="button"
                 onClick={() => void loadOwnerCloudData()}
-                className="min-h-[38px] px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-1.5 cursor-pointer"
+                className="min-h-[38px] px-3 py-1.5 rounded-xl border border-slate-200/15 bg-[#0D1320] text-xs font-semibold text-slate-200 hover:bg-[#161F30] flex items-center gap-1.5 cursor-pointer"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
                 <span>Segarkan</span>
@@ -1251,9 +1251,9 @@ export const SecurityAdminView: React.FC<SecurityAdminViewProps> = ({
             </div>
           </div>
 
-          <div className="overflow-x-auto max-h-96 overflow-y-auto rounded-xl border border-slate-200">
+          <div className="overflow-x-auto max-h-96 overflow-y-auto rounded-xl border border-slate-200/[0.08]">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 sticky top-0">
+              <thead className="bg-[#0D1320] border-b border-slate-200/[0.08] text-slate-400 font-mono uppercase text-[11px] sticky top-0">
                 <tr>
                   <th className="py-2.5 px-3 font-semibold">Waktu</th>
                   <th className="py-2.5 px-3 font-semibold">Pengguna</th>
@@ -1262,36 +1262,36 @@ export const SecurityAdminView: React.FC<SecurityAdminViewProps> = ({
                   <th className="py-2.5 px-3 font-semibold">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-slate-200/[0.06]">
                 {filteredLogs.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="py-6 text-center text-slate-400">
+                    <td colSpan={5} className="py-6 text-center text-slate-500">
                       Belum ada catatan audit yang cocok.
                     </td>
                   </tr>
                 ) : (
                   filteredLogs.slice(0, 100).map((log) => (
-                    <tr key={log.id} className="hover:bg-slate-50/60">
-                      <td className="py-2 px-3 font-mono text-[11px] text-slate-500 whitespace-nowrap tabular-nums">
+                    <tr key={log.id} className="hover:bg-[#161F30]/60">
+                      <td className="py-2 px-3 font-mono text-[11px] text-slate-400 whitespace-nowrap tabular-nums">
                         {formatDateId(log.timestamp.slice(0, 10))} {formatTimeId(log.timestamp)}
                       </td>
                       <td className="py-2 px-3 whitespace-nowrap">
-                        <span className="font-semibold text-slate-900 block">
+                        <span className="font-semibold text-white block">
                           {log.actorName}
                         </span>
-                        <span className="text-[11px] text-slate-500 font-mono">
+                        <span className="text-[11px] text-slate-400 font-mono">
                           @{log.actorUsername} · {log.actorRole}
                         </span>
                       </td>
-                      <td className="py-2 px-3 font-mono text-[11px] font-semibold text-slate-800 whitespace-nowrap">
+                      <td className="py-2 px-3 font-mono text-[11px] font-semibold text-rose-300 whitespace-nowrap">
                         {log.action}
                       </td>
-                      <td className="py-2 px-3 text-slate-700 max-w-md">{log.detail}</td>
-                      <td className="py-2 px-3 whitespace-nowrap">
+                      <td className="py-2 px-3 text-slate-300 max-w-md">{log.detail}</td>
+                      <td className="py-2 px-3 whitespace-nowrap font-mono">
                         {log.status === 'success' ? (
-                          <span className="text-emerald-700 font-semibold">Berhasil</span>
+                          <span className="text-emerald-400 font-semibold">Berhasil</span>
                         ) : (
-                          <span className="text-red-700 font-semibold">Ditolak</span>
+                          <span className="text-[#FB7185] font-semibold">Ditolak</span>
                         )}
                       </td>
                     </tr>

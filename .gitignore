@@ -4,6 +4,11 @@ dist/
 coverage/
 .DS_Store
 *.log
+*.bak
+*.tmp
+server.js
 .env*
 !.env.example
+.vercel/
+.aistudio/
 data/

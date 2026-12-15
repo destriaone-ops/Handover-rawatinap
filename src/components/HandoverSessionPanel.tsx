@@ -126,64 +126,64 @@ export const HandoverSessionPanel: React.FC<HandoverSessionPanelProps> = ({
   return (
     <div className="space-y-6">
       {/* Shift Metadata & Sign-Off Setup */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+      <section className="rounded-2xl border border-slate-200/[0.09] bg-[#111827] shadow-[0_12px_32px_rgba(0,0,0,0.45)] sakura-card-top-accent p-5 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200/[0.08] pb-4">
           <div>
-            <h2 className="text-lg font-bold text-slate-900">
+            <h2 className="font-display text-xl font-bold tracking-tight text-white">
               Sesi Serah Terima Sif — Ruangan Sakura
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Lengkapi identitas 1 Kashift & 2 Perawat Pelaksana untuk sif berjalan maupun sif berikutnya, cek visite dokter & tindakan belum dilakukan ({totalPendingTasks} tindakan), lalu verifikasi setiap bed.
+            <p className="text-xs text-slate-400 mt-0.5">
+              Lengkapi identitas 1 Kashift &amp; 2 Perawat Pelaksana untuk sif berjalan maupun sif berikutnya, cek visite dokter &amp; tindakan belum dilakukan ({totalPendingTasks} tindakan), lalu verifikasi setiap bed.
             </p>
           </div>
           <div className="text-left sm:text-right font-mono tabular-nums">
-            <span className="text-2xl font-bold text-teal-800">
+            <span className="text-2xl font-bold text-[#FB7185]">
               {verifiedCount}/{occupiedBeds.length}
             </span>
-            <span className="block text-xs text-slate-500 font-sans">
+            <span className="block text-xs text-slate-400 font-sans">
               Pasien terverifikasi ({progressPct}%)
             </span>
           </div>
         </div>
 
-        <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+        <div className="w-full h-2 bg-[#0D1320] border border-slate-200/[0.06] rounded-full overflow-hidden">
           <div
-            className="h-full bg-teal-700 transition-all duration-300"
+            className="h-full bg-[#E11D48] transition-all duration-300"
             style={{ width: `${progressPct}%` }}
           />
         </div>
 
         {/* Sensus Harian Pasien (Terisi, MRS, KRS, Kosong) */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-          <div className="rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2.5">
-            <span className="text-[11px] font-medium text-slate-500 block">
+          <div className="rounded-xl border border-slate-200/[0.08] bg-[#0D1320] px-3 py-2.5">
+            <span className="text-[11px] text-slate-400 block">
               Pasien Terisi
             </span>
-            <span className="text-base font-bold font-mono text-slate-900 tabular-nums">
+            <span className="text-base font-bold font-mono text-white tabular-nums">
               {occupiedBeds.length} / 33
             </span>
           </div>
-          <div className="rounded-xl border border-teal-200 bg-teal-50/40 px-3 py-2.5">
-            <span className="text-[11px] font-medium text-teal-800 block">
+          <div className="rounded-xl border border-emerald-500/30 bg-emerald-950/35 px-3 py-2.5">
+            <span className="text-[11px] text-emerald-300 block">
               Pasien Masuk (MRS)
             </span>
-            <span className="text-base font-bold font-mono text-teal-900 tabular-nums">
+            <span className="text-base font-bold font-mono text-emerald-200 tabular-nums">
               +{dailyCensus.mrsCount}
             </span>
           </div>
-          <div className="rounded-xl border border-amber-200 bg-amber-50/40 px-3 py-2.5">
-            <span className="text-[11px] font-medium text-amber-800 block">
+          <div className="rounded-xl border border-amber-500/30 bg-amber-950/35 px-3 py-2.5">
+            <span className="text-[11px] text-amber-300 block">
               Pasien Keluar (KRS)
             </span>
-            <span className="text-base font-bold font-mono text-amber-900 tabular-nums">
+            <span className="text-base font-bold font-mono text-amber-200 tabular-nums">
               -{dailyCensus.krsCount}
             </span>
           </div>
-          <div className="rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2.5">
-            <span className="text-[11px] font-medium text-slate-500 block">
+          <div className="rounded-xl border border-slate-200/[0.08] bg-[#0D1320] px-3 py-2.5">
+            <span className="text-[11px] text-slate-400 block">
               Bed Kosong Tersedia
             </span>
-            <span className="text-base font-bold font-mono text-slate-900 tabular-nums">
+            <span className="text-base font-bold font-mono text-white tabular-nums">
               {33 - occupiedBeds.length} Bed
             </span>
           </div>
@@ -191,25 +191,25 @@ export const HandoverSessionPanel: React.FC<HandoverSessionPanelProps> = ({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-xs font-medium text-slate-300 mb-1.5">
               Tanggal
             </label>
             <input
               type="date"
               value={session.date}
               onChange={(e) => onUpdateSession({ date: e.target.value })}
-              className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:border-teal-700"
+              className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-200/[0.1] bg-[#0D1320] text-sm font-mono text-white focus:outline-none focus:border-[#E11D48]"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-xs font-medium text-slate-300 mb-1.5">
               Sif Berjalan
             </label>
             <select
               value={session.shift}
               onChange={(e) => onUpdateSession({ shift: e.target.value as ShiftType })}
-              className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:border-teal-700"
+              className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-200/[0.1] bg-[#0D1320] text-sm text-white focus:outline-none focus:border-[#E11D48]"
             >
               <option value="Pagi">Pagi (07.00–14.00)</option>
               <option value="Sore">Sore (14.00–21.00)</option>
@@ -220,13 +220,13 @@ export const HandoverSessionPanel: React.FC<HandoverSessionPanelProps> = ({
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
           {/* Tim Perawat Shift Berjalan */}
-          <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-3.5 space-y-2.5">
-            <p className="text-xs font-bold text-slate-900">
+          <div className="rounded-xl border border-slate-200/[0.08] bg-[#0D1320] p-3.5 space-y-2.5">
+            <p className="text-xs font-semibold text-white">
               Perawat Sif Berjalan — Sif {session.shift} (Pemberi Operan)
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                <label className="block text-[11px] font-medium text-slate-400 mb-1">
                   Kashift (1 Orang)
                 </label>
                 <input
@@ -234,12 +234,12 @@ export const HandoverSessionPanel: React.FC<HandoverSessionPanelProps> = ({
                   value={session.kashift}
                   onChange={(e) => onUpdateSession({ kashift: e.target.value })}
                   placeholder="Nama Kashift..."
-                  className="w-full min-h-[42px] px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs focus:outline-none focus:border-teal-700"
+                  className="w-full min-h-[40px] px-3 py-1.5 rounded-xl border border-slate-200/[0.1] bg-[#111827] text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-[#E11D48]"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                <label className="block text-[11px] font-medium text-slate-400 mb-1">
                   Perawat Pelaksana 1
                 </label>
                 <input
@@ -247,12 +247,12 @@ export const HandoverSessionPanel: React.FC<HandoverSessionPanelProps> = ({
                   value={session.perawatPelaksana1}
                   onChange={(e) => onUpdateSession({ perawatPelaksana1: e.target.value })}
                   placeholder="Nama Pelaksana 1..."
-                  className="w-full min-h-[42px] px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs focus:outline-none focus:border-teal-700"
+                  className="w-full min-h-[40px] px-3 py-1.5 rounded-xl border border-slate-200/[0.1] bg-[#111827] text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-[#E11D48]"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                <label className="block text-[11px] font-medium text-slate-400 mb-1">
                   Perawat Pelaksana 2
                 </label>
                 <input
@@ -260,20 +260,20 @@ export const HandoverSessionPanel: React.FC<HandoverSessionPanelProps> = ({
                   value={session.perawatPelaksana2}
                   onChange={(e) => onUpdateSession({ perawatPelaksana2: e.target.value })}
                   placeholder="Nama Pelaksana 2..."
-                  className="w-full min-h-[42px] px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs focus:outline-none focus:border-teal-700"
+                  className="w-full min-h-[40px] px-3 py-1.5 rounded-xl border border-slate-200/[0.1] bg-[#111827] text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-[#E11D48]"
                 />
               </div>
             </div>
           </div>
 
           {/* Tim Perawat Shift Berikutnya */}
-          <div className="rounded-xl border border-teal-200 bg-teal-50/40 p-3.5 space-y-2.5">
-            <p className="text-xs font-bold text-teal-900">
+          <div className="rounded-xl border border-[#E11D48]/30 bg-[#17131D] p-3.5 space-y-2.5">
+            <p className="text-xs font-semibold text-rose-300">
               Perawat Sif Berikutnya — Sif {getNextShiftLabel(session.shift)} (Penerima Operan)
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <div>
-                <label className="block text-[11px] font-semibold text-teal-900 mb-1">
+                <label className="block text-[11px] font-medium text-slate-300 mb-1">
                   Kashift (1 Orang)
                 </label>
                 <input
@@ -281,12 +281,12 @@ export const HandoverSessionPanel: React.FC<HandoverSessionPanelProps> = ({
                   value={session.nextKashift}
                   onChange={(e) => onUpdateSession({ nextKashift: e.target.value })}
                   placeholder="Nama Kashift..."
-                  className="w-full min-h-[42px] px-3 py-1.5 rounded-xl border border-teal-200 bg-white text-xs focus:outline-none focus:border-teal-700"
+                  className="w-full min-h-[40px] px-3 py-1.5 rounded-xl border border-slate-200/[0.1] bg-[#0D1320] text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-[#E11D48]"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-teal-900 mb-1">
+                <label className="block text-[11px] font-medium text-slate-300 mb-1">
                   Perawat Pelaksana 1
                 </label>
                 <input
@@ -294,12 +294,12 @@ export const HandoverSessionPanel: React.FC<HandoverSessionPanelProps> = ({
                   value={session.nextPerawatPelaksana1}
                   onChange={(e) => onUpdateSession({ nextPerawatPelaksana1: e.target.value })}
                   placeholder="Nama Pelaksana 1..."
-                  className="w-full min-h-[42px] px-3 py-1.5 rounded-xl border border-teal-200 bg-white text-xs focus:outline-none focus:border-teal-700"
+                  className="w-full min-h-[40px] px-3 py-1.5 rounded-xl border border-slate-200/[0.1] bg-[#0D1320] text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-[#E11D48]"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-teal-900 mb-1">
+                <label className="block text-[11px] font-medium text-slate-300 mb-1">
                   Perawat Pelaksana 2
                 </label>
                 <input
@@ -307,7 +307,7 @@ export const HandoverSessionPanel: React.FC<HandoverSessionPanelProps> = ({
                   value={session.nextPerawatPelaksana2}
                   onChange={(e) => onUpdateSession({ nextPerawatPelaksana2: e.target.value })}
                   placeholder="Nama Pelaksana 2..."
-                  className="w-full min-h-[42px] px-3 py-1.5 rounded-xl border border-teal-200 bg-white text-xs focus:outline-none focus:border-teal-700"
+                  className="w-full min-h-[40px] px-3 py-1.5 rounded-xl border border-slate-200/[0.1] bg-[#0D1320] text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-[#E11D48]"
                 />
               </div>
             </div>
@@ -315,31 +315,31 @@ export const HandoverSessionPanel: React.FC<HandoverSessionPanelProps> = ({
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1">
-            Catatan Umum Ruangan / Ketersediaan Alat & Logistik
+          <label className="block text-xs font-medium text-slate-300 mb-1.5">
+            Catatan Umum Ruangan / Ketersediaan Alat &amp; Logistik
           </label>
           <textarea
             rows={2}
             value={session.generalWardNote}
             onChange={(e) => onUpdateSession({ generalWardNote: e.target.value })}
             placeholder="Catatan bed kosong, stok oksigen, alat rusak, pasien rencana pulang/operasi..."
-            className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-teal-700"
+            className="w-full px-3 py-2 rounded-xl border border-slate-200/[0.1] bg-[#0D1320] text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-[#E11D48]"
           />
         </div>
 
         {(unverifiedCriticalCount > 0 || incompleteSbarCount > 0) && (
-          <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 flex items-start gap-2.5 text-xs text-amber-900">
-            <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+          <div className="p-3.5 rounded-xl bg-amber-950/55 border border-amber-500/40 flex items-start gap-2.5 text-xs text-amber-200">
+            <AlertTriangle className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
             <div className="space-y-0.5">
-              <p className="font-semibold">Pemeriksaan Anti-Kesalahan Operan:</p>
+              <p className="font-semibold text-amber-100">Pemeriksaan Anti-Kesalahan Operan:</p>
               {unverifiedCriticalCount > 0 && (
                 <p>
-                  • Masih ada <strong>{unverifiedCriticalCount} pasien Kritis</strong> yang belum diverifikasi.
+                  • Masih ada <strong className="text-white">{unverifiedCriticalCount} pasien Kritis</strong> yang belum diverifikasi.
                 </p>
               )}
               {incompleteSbarCount > 0 && (
                 <p>
-                  • Terdapat <strong>{incompleteSbarCount} pasien</strong> dengan kolom SBAR/Alergi yang belum lengkap.
+                  • Terdapat <strong className="text-white">{incompleteSbarCount} pasien</strong> dengan kolom SBAR/Alergi yang belum lengkap.
                 </p>
               )}
             </div>
@@ -347,25 +347,25 @@ export const HandoverSessionPanel: React.FC<HandoverSessionPanelProps> = ({
         )}
 
         <div className="pt-2 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-xl">
+          <div className="flex items-center gap-1 p-1 bg-[#0D1320] border border-slate-200/[0.08] rounded-xl">
             <button
               type="button"
               onClick={() => setSortMode('priority')}
-              className={`min-h-[38px] px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`min-h-[36px] px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 sortMode === 'priority'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-[#E11D48] text-white shadow-[0_2px_10px_rgba(225,29,72,0.25)]'
+                  : 'text-slate-400 hover:text-white'
               }`}
             >
-              Urutkan: Belum Operan & Kritis
+              Urutkan: Belum Operan &amp; Kritis
             </button>
             <button
               type="button"
               onClick={() => setSortMode('bed_order')}
-              className={`min-h-[38px] px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`min-h-[36px] px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 sortMode === 'bed_order'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-[#E11D48] text-white shadow-[0_2px_10px_rgba(225,29,72,0.25)]'
+                  : 'text-slate-400 hover:text-white'
               }`}
             >
               Urutkan: Sakura 1–13
@@ -376,15 +376,15 @@ export const HandoverSessionPanel: React.FC<HandoverSessionPanelProps> = ({
             <button
               type="button"
               onClick={() => setConfirmComplete(true)}
-              className="min-h-[44px] px-5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-teal-800 flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer"
+              className="min-h-[44px] px-5 py-2 rounded-xl bg-[#E11D48] hover:bg-[#BE123C] text-white font-display text-xs font-semibold shadow-[0_6px_18px_rgba(225,29,72,0.28)] flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer"
             >
               <ClipboardCheck className="w-4 h-4" />
-              <span>Tutup Sif & Arsipkan Operan</span>
+              <span>Tutup Sif &amp; Arsipkan Operan</span>
             </button>
           ) : (
-            <div className="flex flex-wrap items-center gap-2 bg-teal-50 border border-teal-200 p-2 rounded-xl">
-              <span className="text-xs font-medium text-teal-900 px-1">
-                Arsipkan sif {session.shift} & lanjut sif berikutnya?
+            <div className="flex flex-wrap items-center gap-2 bg-red-950/50 border border-[#E11D48]/40 p-2 rounded-xl">
+              <span className="text-xs font-medium text-white px-1">
+                Arsipkan sif {session.shift} &amp; lanjut sif berikutnya?
               </span>
               <button
                 type="button"
@@ -392,14 +392,14 @@ export const HandoverSessionPanel: React.FC<HandoverSessionPanelProps> = ({
                   onCompleteShift();
                   setConfirmComplete(false);
                 }}
-                className="min-h-[38px] px-3.5 py-1.5 rounded-lg bg-teal-700 text-white text-xs font-semibold hover:bg-teal-800 cursor-pointer"
+                className="min-h-[38px] px-3.5 py-1.5 rounded-lg bg-[#E11D48] hover:bg-[#BE123C] text-white font-display text-xs font-semibold cursor-pointer"
               >
                 Ya, Selesaikan Sif
               </button>
               <button
                 type="button"
                 onClick={() => setConfirmComplete(false)}
-                className="min-h-[38px] px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-medium text-slate-700 cursor-pointer"
+                className="min-h-[38px] px-3 py-1.5 rounded-lg bg-[#0D1320] border border-slate-200/15 text-xs font-medium text-slate-300 hover:text-white cursor-pointer"
               >
                 Batal
               </button>
@@ -410,11 +410,11 @@ export const HandoverSessionPanel: React.FC<HandoverSessionPanelProps> = ({
 
       {/* Guided Bed-by-Bed Handover List */}
       {orderedBeds.length === 0 ? (
-        <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center">
-          <p className="text-sm font-semibold text-slate-700">
+        <div className="rounded-2xl border border-slate-200/[0.09] bg-[#111827] p-8 text-center">
+          <p className="text-sm font-semibold text-white">
             Belum ada pasien terisi di Ruangan Sakura.
           </p>
-          <p className="text-xs text-slate-500 mt-1">
+          <p className="text-xs text-slate-400 mt-1">
             Tambahkan pasien dari Papan Bed untuk memulai operan sif.
           </p>
         </div>
@@ -434,17 +434,17 @@ export const HandoverSessionPanel: React.FC<HandoverSessionPanelProps> = ({
                 key={bed.bedNumber}
                 className={`rounded-2xl border p-4 sm:p-5 transition-colors ${
                   bed.handover.verified
-                    ? 'border-emerald-200 bg-emerald-50/20'
+                    ? 'border-emerald-500/35 bg-[#101C1B]'
                     : p.acuity === 'Kritis'
-                      ? 'border-red-200 bg-red-50/30'
-                      : 'border-slate-200 bg-white'
+                      ? 'border-rose-500/45 bg-[#17131D]'
+                      : 'border-slate-200/[0.09] bg-[#111827]'
                 }`}
               >
                 <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
                   <div className="space-y-2.5 flex-1 min-w-0">
                     {/* Header Metadata */}
-                    <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                      <span className="font-mono font-bold text-slate-900 tabular-nums">
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
+                      <span className="font-mono font-bold text-white tabular-nums">
                         {bed.roomLabel} · {bed.bedCode}
                       </span>
                       <span aria-hidden="true">·</span>
@@ -453,48 +453,48 @@ export const HandoverSessionPanel: React.FC<HandoverSessionPanelProps> = ({
                       <span
                         className={
                           p.acuity === 'Kritis'
-                            ? 'text-red-700 font-semibold'
+                            ? 'text-[#FB7185] font-semibold'
                             : p.acuity === 'Observasi'
-                              ? 'text-amber-700 font-semibold'
-                              : 'text-emerald-700 font-medium'
+                              ? 'text-amber-300 font-semibold'
+                              : 'text-emerald-400 font-medium'
                         }
                       >
                         {p.acuity} (EWS {ews.score})
                       </span>
                       <span aria-hidden="true">·</span>
-                      <span className="font-mono tabular-nums">
+                      <span className="font-mono tabular-nums text-slate-300">
                         TD {p.vitals.systolic}/{p.vitals.diastolic} · N {p.vitals.heartRate} · S {p.vitals.temperature.toFixed(1)}°C · SpO2 {p.vitals.spo2}%
                       </span>
                     </div>
 
                     <div>
-                      <h3 className="text-base font-bold text-slate-900">
+                      <h3 className="font-display text-base font-bold text-white">
                         {p.name}{' '}
-                        <span className="text-xs font-normal text-slate-500 font-mono">
+                        <span className="text-xs font-normal text-slate-400 font-mono">
                           ({p.mrn} · {p.age}th/{p.gender})
                         </span>
                       </h3>
-                      <p className="text-xs text-slate-600 mt-0.5 tabular-nums">
+                      <p className="text-xs text-slate-300 mt-0.5 tabular-nums">
                         Masuk: {formatDateId(p.admittedDate)} ·{' '}
                         <span
                           className={`font-semibold ${
-                            stayDuration.isLongStayWarning ? 'text-red-700' : 'text-teal-800'
+                            stayDuration.isLongStayWarning ? 'text-[#FB7185]' : 'text-emerald-400'
                           }`}
                         >
                           {stayDuration.formattedDays}
                         </span>
                         {' · '}
-                        <span className="font-mono text-slate-700">
+                        <span className="font-mono text-slate-300">
                           {stayDuration.formattedHours}
                         </span>
                       </p>
                       {stayDuration.isLongStayWarning && (
-                        <p className="mt-1 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-300 text-xs font-semibold text-amber-900">
-                          <AlertTriangle className="w-3.5 h-3.5 text-amber-700 shrink-0" />
+                        <p className="mt-1.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-950/60 border border-amber-500/40 text-xs font-semibold text-amber-200">
+                          <AlertTriangle className="w-3.5 h-3.5 text-amber-300 shrink-0" />
                           <span>Peringatan: Pasien sudah {stayDuration.formattedDays} (≥ 4 hari)</span>
                         </p>
                       )}
-                      <p className="text-xs font-medium text-slate-700 mt-0.5">
+                      <p className="text-xs font-medium text-slate-200 mt-1">
                         {p.diagnosis}
                       </p>
                     </div>
@@ -504,24 +504,24 @@ export const HandoverSessionPanel: React.FC<HandoverSessionPanelProps> = ({
                       <button
                         type="button"
                         onClick={() => onToggleDpjpVisit(bed.bedNumber, !p.dpjpVisited)}
-                        className={`px-2.5 py-1.5 rounded-lg border text-xs flex items-center gap-2 cursor-pointer ${
+                        className={`px-2.5 py-1.5 rounded-lg border text-xs flex items-center gap-2 cursor-pointer transition-colors ${
                           p.dpjpVisited
-                            ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-                            : 'bg-slate-50 border-slate-200 text-slate-800 hover:bg-slate-100'
+                            ? 'bg-emerald-950/50 border-emerald-500/35 text-emerald-200'
+                            : 'bg-[#0D1320] border-slate-200/[0.1] text-slate-200 hover:bg-[#161F30]'
                         }`}
                       >
                         <span
                           className={`w-3.5 h-3.5 rounded-xs flex items-center justify-center shrink-0 ${
                             p.dpjpVisited
-                              ? 'bg-emerald-700 text-white'
-                              : 'border border-slate-400 bg-white'
+                              ? 'bg-emerald-600 text-white'
+                              : 'border border-slate-500 bg-[#111827]'
                           }`}
                         >
                           {p.dpjpVisited && <Check className="w-2.5 h-2.5" />}
                         </span>
                         <span>
                           <strong>DPJP:</strong> {p.dpjp} (
-                          <span className={p.dpjpVisited ? 'text-emerald-700 font-semibold' : 'text-amber-700 font-semibold'}>
+                          <span className={p.dpjpVisited ? 'text-emerald-300 font-semibold' : 'text-amber-300 font-semibold'}>
                             {p.dpjpVisited ? 'Sudah Visite' : 'Belum Visite'}
                           </span>
                           )
@@ -540,24 +540,24 @@ export const HandoverSessionPanel: React.FC<HandoverSessionPanelProps> = ({
                               ? 'Klik saat sudah visite untuk langsung menghapus nama dokter konsulan'
                               : undefined
                           }
-                          className={`px-2.5 py-1.5 rounded-lg border text-xs flex items-center gap-2 cursor-pointer ${
+                          className={`px-2.5 py-1.5 rounded-lg border text-xs flex items-center gap-2 cursor-pointer transition-colors ${
                             c.visited
-                              ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-                              : 'bg-slate-50 border-slate-200 text-slate-800 hover:bg-slate-100'
+                              ? 'bg-emerald-950/50 border-emerald-500/35 text-emerald-200'
+                              : 'bg-[#0D1320] border-slate-200/[0.1] text-slate-200 hover:bg-[#161F30]'
                           }`}
                         >
                           <span
                             className={`w-3.5 h-3.5 rounded-xs flex items-center justify-center shrink-0 ${
                               c.visited
-                                ? 'bg-emerald-700 text-white'
-                                : 'border border-slate-400 bg-white'
+                                ? 'bg-emerald-600 text-white'
+                                : 'border border-slate-500 bg-[#111827]'
                             }`}
                           >
                             {c.visited && <Check className="w-2.5 h-2.5" />}
                           </span>
                           <span>
                             <strong>{c.type}:</strong> {c.name} (
-                            <span className={c.visited ? 'text-emerald-700 font-semibold' : 'text-amber-700 font-semibold'}>
+                            <span className={c.visited ? 'text-emerald-300 font-semibold' : 'text-amber-300 font-semibold'}>
                               {c.visited ? 'Sudah Visite' : 'Belum Visite'}
                             </span>
                             )
@@ -567,7 +567,7 @@ export const HandoverSessionPanel: React.FC<HandoverSessionPanelProps> = ({
                     </div>
 
                     {(p.safety.hasAllergy || p.safety.fallRisk === 'Tinggi' || p.safety.npoStatus || p.safety.highAlertMeds) && (
-                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold text-red-700">
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold text-rose-300">
                         <ShieldAlert className="w-3.5 h-3.5 shrink-0" />
                         {p.safety.hasAllergy && <span>Alergi: {p.safety.allergyNote}</span>}
                         {p.safety.fallRisk === 'Tinggi' && <span>Risiko Jatuh Tinggi</span>}
@@ -578,9 +578,9 @@ export const HandoverSessionPanel: React.FC<HandoverSessionPanelProps> = ({
 
                     {/* Tindakan Belum Dilakukan */}
                     {p.sbar.pendingTasks.length > 0 && (
-                      <div className="p-3 rounded-xl bg-amber-50/70 border border-amber-200 space-y-1.5">
-                        <p className="text-xs font-bold text-amber-900 flex items-center gap-1.5">
-                          <Clock className="w-3.5 h-3.5 shrink-0" />
+                      <div className="p-3 rounded-xl bg-amber-950/35 border border-amber-500/35 space-y-1.5">
+                        <p className="text-xs font-bold text-amber-200 flex items-center gap-1.5">
+                          <Clock className="w-3.5 h-3.5 shrink-0 text-amber-300" />
                           <span>
                             Tindakan Dioperkan ke Sif Berikutnya (Belum Dilakukan):
                           </span>
@@ -591,9 +591,9 @@ export const HandoverSessionPanel: React.FC<HandoverSessionPanelProps> = ({
                               key={`${bed.bedNumber}-handover-task-${idx}`}
                               type="button"
                               onClick={() => onToggleTask(bed.bedNumber, task, true)}
-                              className="w-full text-left px-2.5 py-1.5 rounded-lg bg-white border border-amber-200 hover:bg-amber-50 text-xs font-medium text-slate-800 flex items-center gap-2.5 cursor-pointer"
+                              className="w-full text-left px-2.5 py-1.5 rounded-lg bg-[#0D1320] border border-amber-500/30 hover:bg-amber-950/50 text-xs font-medium text-white flex items-center gap-2.5 cursor-pointer"
                             >
-                              <span className="w-4 h-4 rounded-xs border-2 border-amber-600 shrink-0" />
+                              <span className="w-4 h-4 rounded-xs border-2 border-amber-400 shrink-0" />
                               <span>{task}</span>
                             </button>
                           ))}
@@ -603,32 +603,32 @@ export const HandoverSessionPanel: React.FC<HandoverSessionPanelProps> = ({
 
                     {/* Structured SBAR Compact Grid */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 pt-1 text-xs leading-relaxed">
-                      <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-                        <span className="font-bold text-slate-900">S (Situation): </span>
-                        <span className="text-slate-700">{p.sbar.situation}</span>
+                      <div className="p-2.5 rounded-xl bg-[#0D1320] border border-slate-200/[0.06]">
+                        <span className="font-semibold text-white">S (Situation): </span>
+                        <span className="text-slate-300">{p.sbar.situation}</span>
                       </div>
-                      <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-                        <span className="font-bold text-slate-900">B (Background): </span>
-                        <span className="text-slate-700">{p.sbar.background}</span>
+                      <div className="p-2.5 rounded-xl bg-[#0D1320] border border-slate-200/[0.06]">
+                        <span className="font-semibold text-white">B (Background): </span>
+                        <span className="text-slate-300">{p.sbar.background}</span>
                       </div>
-                      <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-                        <span className="font-bold text-slate-900">A (Assessment): </span>
-                        <span className="text-slate-700">{p.sbar.assessment}</span>
+                      <div className="p-2.5 rounded-xl bg-[#0D1320] border border-slate-200/[0.06]">
+                        <span className="font-semibold text-white">A (Assessment): </span>
+                        <span className="text-slate-300">{p.sbar.assessment}</span>
                       </div>
-                      <div className="p-2.5 rounded-xl bg-teal-50/50 border border-teal-100">
-                        <span className="font-bold text-teal-900">R (Recommendation): </span>
-                        <span className="text-slate-800">{p.sbar.recommendation}</span>
+                      <div className="p-2.5 rounded-xl bg-[#17131D] border border-[#E11D48]/25">
+                        <span className="font-semibold text-rose-300">R (Recommendation): </span>
+                        <span className="text-slate-200">{p.sbar.recommendation}</span>
                       </div>
-                      <div className="md:col-span-2 p-2.5 rounded-xl bg-slate-50 border border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <div className="md:col-span-2 p-2.5 rounded-xl bg-[#0D1320] border border-slate-200/[0.06] grid grid-cols-1 sm:grid-cols-2 gap-2">
                         <div>
-                          <span className="font-bold text-teal-800">Infus: </span>
-                          <span className="text-slate-800">
+                          <span className="font-semibold text-rose-300">Infus: </span>
+                          <span className="text-slate-200">
                             {p.sbar.ivAccess?.trim() || '-'}
                           </span>
                         </div>
                         <div>
-                          <span className="font-bold text-slate-900">Terapi yang Diberikan: </span>
-                          <span className="text-slate-800 whitespace-pre-line">
+                          <span className="font-semibold text-white">Terapi yang Diberikan: </span>
+                          <span className="text-slate-200 whitespace-pre-line">
                             {p.sbar.therapy?.trim() || '-'}
                           </span>
                         </div>
@@ -637,9 +637,9 @@ export const HandoverSessionPanel: React.FC<HandoverSessionPanelProps> = ({
                   </div>
 
                   {/* Right Side Verification Controls */}
-                  <div className="lg:w-72 shrink-0 flex flex-col justify-between gap-2.5 pt-2 lg:pt-0 lg:border-l lg:border-slate-100 lg:pl-4">
+                  <div className="lg:w-72 shrink-0 flex flex-col justify-between gap-2.5 pt-2 lg:pt-0 lg:border-l lg:border-slate-200/[0.08] lg:pl-4">
                     <div>
-                      <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                      <label className="block text-[11px] font-medium text-slate-400 mb-1">
                         Catatan Verifikasi Penerima
                       </label>
                       <input
@@ -652,7 +652,7 @@ export const HandoverSessionPanel: React.FC<HandoverSessionPanelProps> = ({
                           }))
                         }
                         placeholder="Misal: Gelang & infus sesuai..."
-                        className="w-full min-h-[40px] px-3 py-1.5 rounded-xl border border-slate-300 text-xs bg-white focus:outline-none focus:border-teal-700"
+                        className="w-full min-h-[40px] px-3 py-1.5 rounded-xl border border-slate-200/[0.1] text-xs bg-[#0D1320] text-white placeholder:text-slate-500 focus:outline-none focus:border-[#E11D48]"
                       />
                     </div>
 
@@ -660,7 +660,7 @@ export const HandoverSessionPanel: React.FC<HandoverSessionPanelProps> = ({
                       <button
                         type="button"
                         onClick={() => onOpenBedDetail(bed)}
-                        className="min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
+                        className="min-h-[42px] px-3 py-2 rounded-xl border border-slate-200/[0.12] bg-[#0D1320] text-xs font-semibold text-slate-200 hover:bg-[#161F30] hover:text-white flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
                       >
                         <span>Edit SBAR</span>
                         <ArrowRight className="w-3.5 h-3.5" />
@@ -675,10 +675,10 @@ export const HandoverSessionPanel: React.FC<HandoverSessionPanelProps> = ({
                             noteVal
                           )
                         }
-                        className={`flex-1 min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer ${
+                        className={`flex-1 min-h-[42px] px-3.5 py-2 rounded-xl font-display text-xs font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer ${
                           bed.handover.verified
-                            ? 'bg-emerald-700 text-white hover:bg-emerald-800'
-                            : 'bg-teal-700 text-white hover:bg-teal-800'
+                            ? 'bg-emerald-600 text-white hover:bg-emerald-700'
+                            : 'bg-[#E11D48] hover:bg-[#BE123C] text-white shadow-[0_4px_14px_rgba(225,29,72,0.28)]'
                         }`}
                       >
                         <CheckCircle2 className="w-4 h-4 shrink-0" />

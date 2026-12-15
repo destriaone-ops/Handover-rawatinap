@@ -30,7 +30,7 @@ function renderHighlightedText(text: string, query: string): React.ReactNode {
   return (
     <>
       {before}
-      <mark className="bg-teal-100 text-teal-950 rounded-xs px-0.5 font-semibold">
+      <mark className="bg-[#E11D48]/35 text-white rounded-xs px-0.5 font-semibold">
         {match}
       </mark>
       {after}
@@ -156,7 +156,7 @@ export const DoctorAutocompleteInput: React.FC<DoctorAutocompleteInputProps> = (
           }}
           onKeyDown={handleKeyDown}
           placeholder={placeholder}
-          className="w-full min-h-[44px] pl-9 pr-9 py-2 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-teal-700"
+          className="w-full min-h-[44px] pl-9 pr-9 py-2 rounded-xl border border-slate-200/[0.1] bg-[#0D1320] text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-[#E11D48] focus:ring-2 focus:ring-[#E11D48]/25"
         />
         {value && (
           <button
@@ -168,7 +168,7 @@ export const DoctorAutocompleteInput: React.FC<DoctorAutocompleteInputProps> = (
               onChange('');
               setIsOpen(true);
             }}
-            className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-slate-700 cursor-pointer"
+            className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-white cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -179,29 +179,23 @@ export const DoctorAutocompleteInput: React.FC<DoctorAutocompleteInputProps> = (
         <div
           id={listboxId}
           role="listbox"
-          className="absolute left-0 right-0 top-full mt-1.5 z-50 rounded-xl border border-slate-200 bg-white shadow-lg overflow-hidden"
+          className="absolute left-0 right-0 top-full mt-1.5 z-50 rounded-xl border border-slate-200/[0.12] bg-[#111827] shadow-[0_18px_45px_rgba(0,0,0,0.75)] overflow-hidden"
         >
-          <div className="px-3 py-1.5 border-b border-slate-100 bg-slate-50 flex items-center justify-between text-[11px] text-slate-500">
+          <div className="px-3 py-1.5 border-b border-slate-200/[0.08] bg-[#0D1320] flex items-center justify-between text-[11px] text-slate-400 font-mono">
             <span>MASTER_DOKTER (Aktif)</span>
-            <span className="font-mono tabular-nums">
-              {results.length} hasil
-            </span>
+            <span className="tabular-nums">{results.length} hasil</span>
           </div>
 
           {results.length === 0 ? (
-            <div className="px-3.5 py-3 text-xs text-slate-500">
+            <div className="px-3.5 py-3 text-xs text-slate-400">
               Tidak ditemukan dokter aktif untuk kata kunci "{value.trim()}".
             </div>
           ) : (
-            <ul className="max-h-64 overflow-y-auto divide-y divide-slate-100">
+            <ul className="max-h-64 overflow-y-auto divide-y divide-slate-200/[0.06]">
               {results.map((doc, idx) => {
                 const isActive = idx === highlightedIndex;
                 return (
-                  <li
-                    key={doc.id}
-                    role="option"
-                    aria-selected={isActive}
-                  >
+                  <li key={doc.id} role="option" aria-selected={isActive}>
                     <button
                       type="button"
                       onMouseDown={(e) => {
@@ -210,17 +204,17 @@ export const DoctorAutocompleteInput: React.FC<DoctorAutocompleteInputProps> = (
                       }}
                       onMouseEnter={() => setHighlightedIndex(idx)}
                       className={`w-full min-h-[48px] px-3.5 py-2 text-left transition-colors cursor-pointer ${
-                        isActive ? 'bg-teal-50/80' : 'hover:bg-slate-50'
+                        isActive ? 'bg-[#E11D48]/18' : 'hover:bg-[#161F30]'
                       }`}
                     >
-                      <span className="block text-sm font-semibold text-slate-900 leading-snug">
+                      <span className="block text-sm font-semibold text-white leading-snug">
                         {renderHighlightedText(doc.fullName, value)}
                       </span>
-                      <span className="block text-xs text-slate-500 mt-0.5">
-                        <span className="font-mono text-[11px] text-slate-500 tabular-nums">
+                      <span className="block text-xs text-slate-400 mt-0.5">
+                        <span className="font-mono text-[11px] text-slate-400 tabular-nums">
                           {doc.doctorCode}
                         </span>
-                        <span className="mx-1.5 text-slate-300" aria-hidden="true">
+                        <span className="mx-1.5 text-slate-600" aria-hidden="true">
                           ·
                         </span>
                         <span>{renderHighlightedText(doc.specialty, value)}</span>

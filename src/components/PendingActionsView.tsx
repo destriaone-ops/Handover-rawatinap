@@ -94,26 +94,26 @@ export const PendingActionsView: React.FC<PendingActionsViewProps> = ({
   return (
     <div className="space-y-5">
       {/* Header Summary */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+      <section className="rounded-2xl border border-slate-200/[0.09] bg-[#111827] shadow-[0_12px_32px_rgba(0,0,0,0.45)] sakura-card-top-accent p-5 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200/[0.08] pb-4">
           <div>
-            <h2 className="text-lg font-bold text-slate-900">
+            <h2 className="font-display text-xl font-bold tracking-tight text-white">
               Tindakan Operan ke Sif Berikutnya
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-slate-400 mt-0.5">
               Daftar seluruh tindakan keperawatan yang dioperkan dan belum dilakukan. Ketuk kotak cek saat tindakan selesai dikerjakan.
             </p>
           </div>
           <div className="flex items-center gap-5 font-mono tabular-nums">
             <div>
-              <span className="text-2xl font-bold text-amber-700">{totalPending}</span>
-              <span className="block text-[11px] font-sans text-slate-500">
+              <span className="text-2xl font-bold text-amber-300">{totalPending}</span>
+              <span className="block text-[11px] font-sans text-slate-400">
                 Belum dilakukan
               </span>
             </div>
             <div>
-              <span className="text-2xl font-bold text-emerald-700">{totalCompleted}</span>
-              <span className="block text-[11px] font-sans text-slate-500">
+              <span className="text-2xl font-bold text-emerald-400">{totalCompleted}</span>
+              <span className="block text-[11px] font-sans text-slate-400">
                 Sudah selesai
               </span>
             </div>
@@ -126,7 +126,7 @@ export const PendingActionsView: React.FC<PendingActionsViewProps> = ({
             <select
               value={newTaskBed}
               onChange={(e) => setNewTaskBed(Number(e.target.value))}
-              className="min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-medium text-slate-800 sm:w-64 focus:outline-none focus:border-teal-700"
+              className="min-h-[44px] px-3 py-2 rounded-xl border border-slate-200/[0.1] bg-[#0D1320] text-xs font-medium text-slate-100 sm:w-64 focus:outline-none focus:border-[#E11D48]"
             >
               {occupiedBeds.map((b) => (
                 <option key={b.bedNumber} value={b.bedNumber}>
@@ -140,11 +140,11 @@ export const PendingActionsView: React.FC<PendingActionsViewProps> = ({
               value={newTaskText}
               onChange={(e) => setNewTaskText(e.target.value)}
               placeholder="Tambah tindakan baru untuk sif berikutnya (misal: Cek GDS pukul 21.00)..."
-              className="flex-1 min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-teal-700"
+              className="flex-1 min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-200/[0.1] bg-[#0D1320] text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-[#E11D48] focus:ring-2 focus:ring-[#E11D48]/25"
             />
             <button
               type="submit"
-              className="min-h-[44px] px-4 py-2 rounded-xl bg-teal-700 text-white text-xs font-semibold hover:bg-teal-800 flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+              className="min-h-[44px] px-4 py-2 rounded-xl bg-[#E11D48] hover:bg-[#BE123C] text-white font-display text-xs font-semibold shadow-[0_6px_18px_rgba(225,29,72,0.28)] flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>Tambah Tindakan</span>
@@ -161,21 +161,21 @@ export const PendingActionsView: React.FC<PendingActionsViewProps> = ({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Cari pasien, ruang/bed, atau nama tindakan..."
-              className="w-full min-h-[44px] pl-10 pr-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-teal-700"
+              className="w-full min-h-[42px] pl-10 pr-3 py-2 rounded-xl border border-slate-200/[0.1] bg-[#0D1320] text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-[#E11D48]"
             />
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-xl">
+            <div className="flex items-center gap-1 p-1 bg-[#0D1320] border border-slate-200/[0.08] rounded-xl">
               {(['Semua', 'Tim A', 'Tim B', 'Tim C'] as const).map((t) => (
                 <button
                   key={t}
                   type="button"
                   onClick={() => setTeamFilter(t)}
-                  className={`min-h-[36px] px-3 py-1 text-xs font-semibold rounded-lg whitespace-nowrap cursor-pointer ${
+                  className={`min-h-[34px] px-3 py-1 text-xs font-medium rounded-lg whitespace-nowrap cursor-pointer transition-colors ${
                     teamFilter === t
-                      ? 'bg-white text-slate-900 shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'bg-[#E11D48] text-white shadow-[0_2px_10px_rgba(225,29,72,0.25)]'
+                      : 'text-slate-400 hover:text-white'
                   }`}
                 >
                   {t}
@@ -186,10 +186,10 @@ export const PendingActionsView: React.FC<PendingActionsViewProps> = ({
             <button
               type="button"
               onClick={() => setOnlyPriority((p) => !p)}
-              className={`min-h-[42px] px-3 py-1.5 rounded-xl border text-xs font-semibold whitespace-nowrap cursor-pointer ${
+              className={`min-h-[40px] px-3 py-1.5 rounded-xl border text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors ${
                 onlyPriority
-                  ? 'bg-red-700 text-white border-red-700'
-                  : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
+                  ? 'bg-[#E11D48] text-white border-[#E11D48]'
+                  : 'bg-[#0D1320] text-slate-300 border-slate-200/[0.12] hover:bg-[#161F30] hover:text-white'
               }`}
             >
               Kritis / Observasi Saja
@@ -198,10 +198,10 @@ export const PendingActionsView: React.FC<PendingActionsViewProps> = ({
             <button
               type="button"
               onClick={() => setShowCompleted((p) => !p)}
-              className={`min-h-[42px] px-3 py-1.5 rounded-xl border text-xs font-semibold whitespace-nowrap cursor-pointer ${
+              className={`min-h-[40px] px-3 py-1.5 rounded-xl border text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors ${
                 showCompleted
-                  ? 'bg-slate-900 text-white border-slate-900'
-                  : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
+                  ? 'bg-slate-100 text-[#0B0F17] border-slate-100'
+                  : 'bg-[#0D1320] text-slate-300 border-slate-200/[0.12] hover:bg-[#161F30] hover:text-white'
               }`}
             >
               {showCompleted ? 'Sembunyikan Selesai' : 'Tampilkan Yang Selesai'}
@@ -212,12 +212,12 @@ export const PendingActionsView: React.FC<PendingActionsViewProps> = ({
 
       {/* Consolidated Task List by Bed */}
       {filteredBedsWithTasks.length === 0 ? (
-        <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center">
-          <ClipboardList className="w-8 h-8 text-slate-400 mx-auto mb-2.5" />
-          <p className="text-sm font-semibold text-slate-800">
+        <div className="rounded-2xl border border-slate-200/[0.09] bg-[#111827] p-10 text-center">
+          <ClipboardList className="w-8 h-8 text-slate-500 mx-auto mb-2.5" />
+          <p className="text-sm font-semibold text-white">
             Tidak ada tindakan belum selesai yang cocok dengan filter
           </p>
-          <p className="text-xs text-slate-500 mt-1">
+          <p className="text-xs text-slate-400 mt-1">
             Semua tindakan yang sesuai sudah dikerjakan atau tambahkan tindakan baru di atas.
           </p>
         </div>
@@ -231,16 +231,16 @@ export const PendingActionsView: React.FC<PendingActionsViewProps> = ({
                 key={bed.bedNumber}
                 className={`rounded-2xl border p-4 sm:p-5 space-y-3 ${
                   p.acuity === 'Kritis'
-                    ? 'border-red-200 bg-red-50/20'
+                    ? 'border-rose-500/45 bg-[#17131D]'
                     : p.acuity === 'Observasi'
-                      ? 'border-amber-200 bg-amber-50/15'
-                      : 'border-slate-200 bg-white'
+                      ? 'border-amber-500/35 bg-[#151821]'
+                      : 'border-slate-200/[0.09] bg-[#111827]'
                 }`}
               >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
-                    <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                      <span className="font-mono font-bold text-slate-900 tabular-nums">
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
+                      <span className="font-mono font-bold text-white tabular-nums">
                         {bed.roomLabel} · {bed.bedCode}
                       </span>
                       <span aria-hidden="true">·</span>
@@ -249,34 +249,34 @@ export const PendingActionsView: React.FC<PendingActionsViewProps> = ({
                       <span
                         className={
                           p.acuity === 'Kritis'
-                            ? 'text-red-700 font-semibold flex items-center gap-1'
+                            ? 'text-[#FB7185] font-semibold flex items-center gap-1'
                             : p.acuity === 'Observasi'
-                              ? 'text-amber-700 font-semibold'
-                              : 'text-emerald-700 font-medium'
+                              ? 'text-amber-300 font-semibold'
+                              : 'text-emerald-400 font-medium'
                         }
                       >
                         {p.acuity === 'Kritis' && <AlertTriangle className="w-3.5 h-3.5" />}
                         {p.acuity}
                       </span>
                     </div>
-                    <h3 className="text-base font-bold text-slate-900 mt-0.5">
+                    <h3 className="font-display text-base font-bold text-white mt-0.5">
                       {privacyMasked ? maskPatientName(p.name) : p.name}{' '}
-                      <span className="text-xs font-normal font-mono text-slate-500">
+                      <span className="text-xs font-normal font-mono text-slate-400">
                         ({privacyMasked ? maskMrn(p.mrn) : p.mrn})
                       </span>
                     </h3>
-                    <p className="text-xs text-slate-600 tabular-nums">
+                    <p className="text-xs text-slate-300 tabular-nums">
                       {p.diagnosis} · DPJP: {p.dpjp} · Masuk: {formatDateId(p.admittedDate)} (
-                      <span className={`font-semibold ${stayDuration.isLongStayWarning ? 'text-red-700' : 'text-teal-800'}`}>
+                      <span className={`font-semibold ${stayDuration.isLongStayWarning ? 'text-[#FB7185]' : 'text-emerald-400'}`}>
                         {stayDuration.formattedDays}
                       </span>
                       {' · '}
-                      <span className="font-mono">{stayDuration.formattedHours}</span>
+                      <span className="font-mono text-slate-300">{stayDuration.formattedHours}</span>
                       )
                     </p>
                     {stayDuration.isLongStayWarning && (
-                      <p className="mt-1 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-amber-50 border border-amber-300 text-[11px] font-semibold text-amber-900">
-                        <AlertTriangle className="w-3 h-3 text-amber-700 shrink-0" />
+                      <p className="mt-1.5 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-amber-950/60 border border-amber-500/40 text-[11px] font-semibold text-amber-200">
+                        <AlertTriangle className="w-3 h-3 text-amber-300 shrink-0" />
                         <span>Peringatan: {stayDuration.formattedDays} (≥ 4 hari)</span>
                       </p>
                     )}
@@ -285,7 +285,7 @@ export const PendingActionsView: React.FC<PendingActionsViewProps> = ({
                   <button
                     type="button"
                     onClick={() => onOpenBedDetail(bed)}
-                    className="min-h-[40px] px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-1.5 self-start sm:self-center whitespace-nowrap shrink-0 cursor-pointer"
+                    className="min-h-[40px] px-3 py-1.5 rounded-xl border border-slate-200/[0.12] bg-[#0D1320] text-xs font-semibold text-slate-200 hover:bg-[#161F30] hover:text-white flex items-center gap-1.5 self-start sm:self-center whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <span>Buka SBAR</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -298,13 +298,13 @@ export const PendingActionsView: React.FC<PendingActionsViewProps> = ({
                       key={`pending-${bed.bedNumber}-${idx}`}
                       type="button"
                       onClick={() => onToggleTask(bed.bedNumber, task, true)}
-                      className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-amber-200 bg-amber-50/50 hover:bg-amber-50 text-left flex items-center gap-3 transition-colors cursor-pointer"
+                      className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-amber-500/35 bg-amber-950/35 hover:bg-amber-950/55 text-left flex items-center gap-3 transition-colors cursor-pointer"
                     >
-                      <span className="w-5 h-5 rounded-md border-2 border-amber-600 bg-white shrink-0" />
-                      <span className="text-sm font-medium text-slate-900 flex-1">
+                      <span className="w-5 h-5 rounded-md border-2 border-amber-400 bg-[#0D1320] shrink-0" />
+                      <span className="text-sm font-medium text-white flex-1">
                         {task}
                       </span>
-                      <span className="text-[11px] font-semibold text-amber-800 whitespace-nowrap shrink-0">
+                      <span className="text-[11px] font-mono font-semibold text-amber-300 whitespace-nowrap shrink-0">
                         Belum selesai
                       </span>
                     </button>
@@ -316,15 +316,15 @@ export const PendingActionsView: React.FC<PendingActionsViewProps> = ({
                         key={`done-${bed.bedNumber}-${idx}`}
                         type="button"
                         onClick={() => onToggleTask(bed.bedNumber, task, false)}
-                        className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-left flex items-center gap-3 transition-colors cursor-pointer"
+                        className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-200/[0.08] bg-[#0D1320] hover:bg-[#161F30] text-left flex items-center gap-3 transition-colors cursor-pointer"
                       >
-                        <span className="w-5 h-5 rounded-md bg-emerald-700 text-white flex items-center justify-center shrink-0">
+                        <span className="w-5 h-5 rounded-md bg-emerald-600 text-white flex items-center justify-center shrink-0">
                           <Check className="w-3.5 h-3.5" />
                         </span>
                         <span className="text-sm text-slate-500 line-through flex-1">
                           {task}
                         </span>
-                        <span className="text-[11px] font-medium text-emerald-700 whitespace-nowrap shrink-0">
+                        <span className="text-[11px] font-mono font-medium text-emerald-400 whitespace-nowrap shrink-0">
                           Selesai
                         </span>
                       </button>

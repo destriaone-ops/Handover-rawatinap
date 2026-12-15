@@ -361,34 +361,34 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end lg:items-stretch lg:justify-end">
+    <div className="fixed inset-0 z-50 bg-[#0B0F17]/80 backdrop-blur-sm flex items-end lg:items-stretch lg:justify-end">
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="drawer-bed-title"
-        className="w-full lg:max-w-2xl bg-white rounded-t-3xl lg:rounded-none lg:rounded-l-2xl border-t lg:border-l border-slate-200 h-[92vh] lg:h-full flex flex-col overflow-hidden"
+        className="w-full lg:max-w-2xl bg-[#111827] text-slate-100 rounded-t-3xl lg:rounded-none lg:rounded-l-2xl border-t lg:border-l border-slate-200/[0.09] shadow-[0_24px_60px_rgba(0,0,0,0.8)] h-[92vh] lg:h-full flex flex-col overflow-hidden"
       >
-        <div className="lg:hidden pt-2.5 pb-1 flex justify-center shrink-0">
-          <div className="w-10 h-1.5 rounded-full bg-slate-300" />
+        <div className="lg:hidden pt-2.5 pb-1 flex justify-center shrink-0 bg-[#0D1320]">
+          <div className="w-10 h-1.5 rounded-full bg-slate-600" />
         </div>
 
         {/* Sticky Drawer Header */}
-        <div className="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between gap-3 shrink-0 bg-white">
+        <div className="px-5 py-3.5 border-b border-slate-200/[0.08] flex items-center justify-between gap-3 shrink-0 bg-[#0D1320]">
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-              <span className="font-mono font-bold text-slate-900 tabular-nums">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
+              <span className="font-mono font-bold text-white tabular-nums">
                 {bed.roomLabel} · {bed.bedCode}
               </span>
               <span aria-hidden="true">·</span>
               <span>{bed.team}</span>
               <span aria-hidden="true">·</span>
-              <span className="font-mono tabular-nums text-slate-700">
+              <span className="font-mono tabular-nums text-slate-200">
                 EWS {ews.score} ({ews.riskLabel})
               </span>
               <span aria-hidden="true">·</span>
               <span
                 className={`font-semibold tabular-nums ${
-                  stayDuration.isLongStayWarning ? 'text-red-700' : 'text-teal-800'
+                  stayDuration.isLongStayWarning ? 'text-[#FB7185]' : 'text-emerald-400'
                 }`}
               >
                 Masuk {formatDateId(draft.admittedDate)} ({stayDuration.formattedDays} · {stayDuration.formattedHours})
@@ -396,7 +396,7 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
             </div>
             <h2
               id="drawer-bed-title"
-              className="text-lg font-bold text-slate-900 truncate mt-0.5"
+              className="font-display text-lg font-bold tracking-tight text-white truncate mt-0.5"
             >
               {draft.name.trim() || `Pasien Baru — ${bed.roomLabel} · ${bed.bedCode}`}
             </h2>
@@ -406,7 +406,7 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
             type="button"
             onClick={handleClose}
             aria-label="Tutup detail bed"
-            className="min-h-[44px] min-w-[44px] rounded-xl flex items-center justify-center text-slate-500 hover:bg-slate-100 shrink-0 cursor-pointer"
+            className="min-h-[42px] min-w-[42px] rounded-xl flex items-center justify-center text-slate-400 hover:bg-slate-800 hover:text-white shrink-0 cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -419,8 +419,8 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
             draft.safety.fallRisk === 'Tinggi' ||
             draft.safety.isolation ||
             draft.safety.highAlertMeds) && (
-            <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 space-y-1.5 text-xs text-red-900">
-              <div className="flex items-center gap-2 font-bold text-red-800">
+            <div className="p-3.5 rounded-xl bg-red-950/60 border border-red-500/40 space-y-1.5 text-xs text-red-100">
+              <div className="flex items-center gap-2 font-bold text-rose-300">
                 <ShieldAlert className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>Peringatan Keselamatan Pasien</span>
               </div>
@@ -432,7 +432,7 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
                 )}
                 {draft.safety.fallRisk === 'Tinggi' && (
                   <li>
-                    <strong>Risiko Jatuh Tinggi:</strong> Pasang pengaman tempat tidur & penanda kuning.
+                    <strong>Risiko Jatuh Tinggi:</strong> Pasang pengaman tempat tidur &amp; penanda kuning.
                   </li>
                 )}
                 {draft.safety.isolation && (
@@ -450,10 +450,10 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
           )}
 
           {stayDuration.isLongStayWarning && (
-            <div className="p-3 rounded-xl bg-amber-50 border border-amber-300 flex items-start gap-2.5 text-xs text-amber-900">
-              <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" aria-hidden="true" />
+            <div className="p-3 rounded-xl bg-amber-950/60 border border-amber-500/40 flex items-start gap-2.5 text-xs text-amber-100">
+              <AlertTriangle className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" aria-hidden="true" />
               <div>
-                <span className="font-bold">
+                <span className="font-bold text-amber-200">
                   Peringatan Lama Rawat ({stayDuration.formattedDays} · {stayDuration.formattedHours}):{' '}
                 </span>
                 <span>
@@ -464,8 +464,8 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
           )}
 
           {!sbarCheck.isComplete && (
-            <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 flex items-start gap-2.5 text-xs text-amber-900">
-              <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" aria-hidden="true" />
+            <div className="p-3 rounded-xl bg-amber-950/50 border border-amber-500/35 flex items-start gap-2.5 text-xs text-amber-200">
+              <AlertTriangle className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" aria-hidden="true" />
               <div>
                 <span className="font-semibold">Data belum lengkap untuk serah terima: </span>
                 <span>{sbarCheck.missingFields.join(', ')}</span>
@@ -475,12 +475,12 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
 
           {/* Section 1: Identitas, DPJP & Dokter Konsulan / Rawat Bersama */}
           <section className="space-y-3.5">
-            <h3 className="text-sm font-bold text-slate-900 border-b border-slate-200 pb-1.5">
-              1. Identitas, Visite DPJP & Dokter Konsulan / Rawat Bersama
+            <h3 className="font-display text-sm font-bold text-white border-b border-slate-200/[0.08] pb-1.5">
+              1. Identitas, Visite DPJP &amp; Dokter Konsulan / Rawat Bersama
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-slate-600 mb-1">
+                <label className="block text-xs font-medium text-slate-300 mb-1">
                   Nama Pasien
                 </label>
                 <input
@@ -488,12 +488,12 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
                   value={draft.name}
                   onChange={(e) => setDraft({ ...draft, name: e.target.value })}
                   placeholder="Contoh: Ny. Ratna Dewi"
-                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-teal-700"
+                  className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-200/[0.1] bg-[#0D1320] text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-[#E11D48]"
                 />
               </div>
               <div className="grid grid-cols-4 gap-2">
                 <div className="col-span-2">
-                  <label className="block text-xs font-medium text-slate-600 mb-1">
+                  <label className="block text-xs font-medium text-slate-300 mb-1">
                     No. RM
                   </label>
                   <input
@@ -501,11 +501,11 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
                     value={draft.mrn}
                     onChange={(e) => setDraft({ ...draft, mrn: e.target.value })}
                     placeholder="RM-241201"
-                    className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:border-teal-700"
+                    className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-200/[0.1] bg-[#0D1320] text-sm font-mono text-white placeholder:text-slate-500 focus:outline-none focus:border-[#E11D48]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 mb-1">
+                  <label className="block text-xs font-medium text-slate-300 mb-1">
                     Umur
                   </label>
                   <input
@@ -516,11 +516,11 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
                       setDraft({ ...draft, age: Math.max(0, Number(e.target.value) || 0) })
                     }
                     placeholder="Th"
-                    className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:border-teal-700"
+                    className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-200/[0.1] bg-[#0D1320] text-sm font-mono text-white placeholder:text-slate-500 focus:outline-none focus:border-[#E11D48]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 mb-1">
+                  <label className="block text-xs font-medium text-slate-300 mb-1">
                     JK
                   </label>
                   <select
@@ -528,7 +528,7 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
                     onChange={(e) =>
                       setDraft({ ...draft, gender: e.target.value as 'L' | 'P' })
                     }
-                    className="w-full min-h-[44px] px-2 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:border-teal-700"
+                    className="w-full min-h-[42px] px-2 py-2 rounded-xl border border-slate-200/[0.1] bg-[#0D1320] text-sm text-white focus:outline-none focus:border-[#E11D48]"
                   >
                     <option value="L">L</option>
                     <option value="P">P</option>
@@ -538,7 +538,7 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 mb-1">
+                  <label className="block text-xs font-medium text-slate-300 mb-1">
                     Tanggal Masuk
                   </label>
                   <input
@@ -553,11 +553,11 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
                         admittedAt: combineLocalDateAndTimeToIso(nextDate, currentTime),
                       });
                     }}
-                    className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:border-teal-700"
+                    className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-200/[0.1] bg-[#0D1320] text-sm font-mono text-white focus:outline-none focus:border-[#E11D48]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 mb-1">
+                  <label className="block text-xs font-medium text-slate-300 mb-1">
                     Jam Masuk
                   </label>
                   <input
@@ -572,31 +572,31 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
                         ),
                       })
                     }
-                    className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:border-teal-700"
+                    className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-200/[0.1] bg-[#0D1320] text-sm font-mono text-white focus:outline-none focus:border-[#E11D48]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-600 mb-1">
-                  Lama Rawat &amp; Jam Rawat (Realtime s/d {formatDateId(realtimeDate)})
+                <label className="block text-xs font-medium text-slate-300 mb-1">
+                  Lama Rawat (s/d {formatDateId(realtimeDate)})
                 </label>
                 <div
-                  className={`w-full min-h-[44px] px-3 py-2 rounded-xl border text-sm font-semibold flex items-center justify-between gap-2 tabular-nums ${
+                  className={`w-full min-h-[42px] px-3 py-2 rounded-xl border text-sm font-semibold flex items-center justify-between gap-2 tabular-nums ${
                     stayDuration.isLongStayWarning
-                      ? 'border-amber-300 bg-amber-50 text-red-700'
-                      : 'border-slate-200 bg-slate-50 text-teal-800'
+                      ? 'border-amber-500/40 bg-amber-950/60 text-rose-300'
+                      : 'border-slate-200/[0.08] bg-[#0D1320] text-emerald-400'
                   }`}
                 >
                   <span>{stayDuration.formattedDays}</span>
-                  <span className="font-mono text-xs text-slate-700">
+                  <span className="font-mono text-xs text-slate-300">
                     {stayDuration.formattedHours}
                   </span>
                 </div>
               </div>
 
               <div className="sm:col-span-2">
-                <label className="block text-xs font-medium text-slate-600 mb-1">
+                <label className="block text-xs font-medium text-slate-300 mb-1">
                   Diagnosa Medis
                 </label>
                 <input
@@ -604,12 +604,12 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
                   value={draft.diagnosis}
                   onChange={(e) => setDraft({ ...draft, diagnosis: e.target.value })}
                   placeholder="Contoh: DHF Grade II / Pneumonia Komunitas"
-                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-teal-700"
+                  className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-200/[0.1] bg-[#0D1320] text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-[#E11D48]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-600 mb-1">
+                <label className="block text-xs font-medium text-slate-300 mb-1">
                   Dokter DPJP Utama
                 </label>
                 <DoctorAutocompleteInput
@@ -634,18 +634,18 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
                         : undefined,
                     })
                   }
-                  className={`w-full min-h-[44px] px-3.5 py-2 rounded-xl border text-xs font-semibold flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                  className={`w-full min-h-[42px] px-3.5 py-2 rounded-xl border text-xs font-semibold flex items-center justify-between gap-2 transition-colors cursor-pointer ${
                     draft.dpjpVisited
-                      ? 'bg-emerald-50 border-emerald-300 text-emerald-900'
-                      : 'bg-amber-50/60 border-amber-300 text-amber-900'
+                      ? 'bg-emerald-950/60 border-emerald-500/40 text-emerald-200'
+                      : 'bg-amber-950/50 border-amber-500/35 text-amber-200'
                   }`}
                 >
                   <span className="flex items-center gap-2">
                     <span
                       className={`w-4 h-4 rounded-xs flex items-center justify-center shrink-0 ${
                         draft.dpjpVisited
-                          ? 'bg-emerald-700 text-white'
-                          : 'border border-amber-600 bg-white'
+                          ? 'bg-emerald-600 text-white'
+                          : 'border border-amber-400 bg-[#0D1320]'
                       }`}
                     >
                       {draft.dpjpVisited && <Check className="w-3 h-3" />}
@@ -655,7 +655,7 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
                     </span>
                   </span>
                   {draft.dpjpVisited && draft.dpjpVisitedAt && (
-                    <span className="font-mono text-[11px] text-emerald-700 tabular-nums">
+                    <span className="font-mono text-[11px] text-emerald-400 tabular-nums">
                       {formatTimeId(draft.dpjpVisitedAt)}
                     </span>
                   )}
@@ -663,7 +663,7 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-600 mb-1">
+                <label className="block text-xs font-medium text-slate-300 mb-1">
                   Tingkat Kegawatan
                 </label>
                 <select
@@ -671,7 +671,7 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
                   onChange={(e) =>
                     setDraft({ ...draft, acuity: e.target.value as AcuityLevel })
                   }
-                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:border-teal-700"
+                  className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-200/[0.1] bg-[#0D1320] text-sm text-white focus:outline-none focus:border-[#E11D48]"
                 >
                   <option value="Stabil">Stabil</option>
                   <option value="Observasi">Observasi</option>
@@ -680,7 +680,7 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-600 mb-1">
+                <label className="block text-xs font-medium text-slate-300 mb-1">
                   Kesadaran
                 </label>
                 <select
@@ -691,7 +691,7 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
                       consciousness: e.target.value as ConsciousnessLevel,
                     })
                   }
-                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:border-teal-700"
+                  className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-200/[0.1] bg-[#0D1320] text-sm text-white focus:outline-none focus:border-[#E11D48]"
                 >
                   <option value="Compos Mentis">Compos Mentis</option>
                   <option value="Apatis">Apatis</option>
@@ -704,8 +704,8 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
 
             {/* Tambah Dokter Konsulan atau Rawat Bersama + Checklist Visite */}
             <div className="pt-2 space-y-2.5">
-              <label className="block text-xs font-semibold text-slate-700">
-                Dokter Konsulan atau Rawat Bersama & Status Visite
+              <label className="block text-xs font-semibold text-slate-300">
+                Dokter Konsulan atau Rawat Bersama &amp; Status Visite
               </label>
 
               <div className="flex flex-col sm:flex-row gap-2">
@@ -721,7 +721,7 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
                 <select
                   value={newConsultantRole}
                   onChange={(e) => setNewConsultantRole(e.target.value as DoctorRoleType)}
-                  className="min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-800 focus:outline-none focus:border-teal-700"
+                  className="min-h-[44px] px-3 py-2 rounded-xl border border-slate-200/[0.1] bg-[#0D1320] text-xs font-semibold text-white focus:outline-none focus:border-[#E11D48]"
                 >
                   <option value="Konsulan">Konsulan</option>
                   <option value="Rawat Bersama">Rawat Bersama</option>
@@ -729,7 +729,7 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
                 <button
                   type="button"
                   onClick={handleAddConsultant}
-                  className="min-h-[44px] px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-teal-800 flex items-center justify-center gap-1.5 shrink-0 cursor-pointer"
+                  className="min-h-[44px] px-4 py-2 rounded-xl bg-[#E11D48] hover:bg-[#BE123C] text-white text-xs font-semibold flex items-center justify-center gap-1.5 shrink-0 cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
                   <span>Tambah</span>
@@ -741,13 +741,13 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
                   {draft.consultants.map((c, idx) => (
                     <div
                       key={`${c.name}-${c.type}-${idx}`}
-                      className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs"
+                      className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl border border-slate-200/[0.08] bg-[#0D1320] text-xs"
                     >
                       <div className="min-w-0 flex-1">
-                        <span className="font-bold text-slate-900 block truncate">
+                        <span className="font-bold text-white block truncate">
                           {c.name}
                         </span>
-                        <span className="text-[11px] text-slate-500">
+                        <span className="text-[11px] text-slate-400">
                           Peran: {c.type}
                           {c.visited && c.visitedAt ? ` · Visite ${formatTimeId(c.visitedAt)}` : ''}
                         </span>
@@ -764,15 +764,15 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
                           }
                           className={`min-h-[36px] px-3 py-1.5 rounded-lg border text-xs font-semibold flex items-center gap-1.5 cursor-pointer ${
                             c.visited
-                              ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
-                              : 'bg-white border-amber-300 text-amber-800 hover:bg-amber-50'
+                              ? 'bg-emerald-950/60 border-emerald-500/40 text-emerald-200'
+                              : 'bg-[#111827] border-amber-500/35 text-amber-200 hover:bg-amber-950/50'
                           }`}
                         >
                           <span
                             className={`w-3.5 h-3.5 rounded-xs flex items-center justify-center shrink-0 ${
                               c.visited
-                                ? 'bg-emerald-700 text-white'
-                                : 'border border-amber-600 bg-white'
+                                ? 'bg-emerald-600 text-white'
+                                : 'border border-amber-400 bg-[#0D1320]'
                             }`}
                           >
                             {c.visited && <Check className="w-2.5 h-2.5" />}
@@ -784,7 +784,7 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
                           type="button"
                           onClick={() => handleRemoveConsultant(idx)}
                           aria-label={`Hapus ${c.name}`}
-                          className="p-2 text-slate-400 hover:text-red-600 cursor-pointer"
+                          className="p-2 text-slate-400 hover:text-[#FB7185] cursor-pointer"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -798,18 +798,18 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
 
           {/* Section 2: Tanda-Tanda Vital (TTV) */}
           <section className="space-y-3">
-            <div className="flex items-center justify-between border-b border-slate-200 pb-1.5">
-              <h3 className="text-sm font-bold text-slate-900">
+            <div className="flex items-center justify-between border-b border-slate-200/[0.08] pb-1.5">
+              <h3 className="font-display text-sm font-bold text-white">
                 2. Tanda-Tanda Vital Terakhir
               </h3>
-              <span className="text-xs font-mono text-slate-500 tabular-nums">
+              <span className="text-xs font-mono text-slate-400 tabular-nums">
                 Update: {formatTimeId(draft.vitals.updatedAt)} · EWS {ews.score}
               </span>
             </div>
 
             <div className="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
               <div>
-                <label className="block text-[11px] font-medium text-slate-600 mb-1">
+                <label className="block text-[11px] font-medium text-slate-400 mb-1">
                   TD Sistol
                 </label>
                 <input
@@ -821,11 +821,11 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
                       vitals: { ...draft.vitals, systolic: Number(e.target.value) || 0 },
                     })
                   }
-                  className="w-full min-h-[44px] px-2.5 py-2 rounded-xl border border-slate-300 text-sm font-mono tabular-nums focus:outline-none focus:border-teal-700"
+                  className="w-full min-h-[42px] px-2.5 py-2 rounded-xl border border-slate-200/[0.1] bg-[#0D1320] text-sm font-mono text-white tabular-nums focus:outline-none focus:border-[#E11D48]"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-medium text-slate-600 mb-1">
+                <label className="block text-[11px] font-medium text-slate-400 mb-1">
                   TD Diastol
                 </label>
                 <input
@@ -837,11 +837,11 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
                       vitals: { ...draft.vitals, diastolic: Number(e.target.value) || 0 },
                     })
                   }
-                  className="w-full min-h-[44px] px-2.5 py-2 rounded-xl border border-slate-300 text-sm font-mono tabular-nums focus:outline-none focus:border-teal-700"
+                  className="w-full min-h-[42px] px-2.5 py-2 rounded-xl border border-slate-200/[0.1] bg-[#0D1320] text-sm font-mono text-white tabular-nums focus:outline-none focus:border-[#E11D48]"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-medium text-slate-600 mb-1">
+                <label className="block text-[11px] font-medium text-slate-400 mb-1">
                   Nadi (/mnt)
                 </label>
                 <input
@@ -853,11 +853,11 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
                       vitals: { ...draft.vitals, heartRate: Number(e.target.value) || 0 },
                     })
                   }
-                  className="w-full min-h-[44px] px-2.5 py-2 rounded-xl border border-slate-300 text-sm font-mono tabular-nums focus:outline-none focus:border-teal-700"
+                  className="w-full min-h-[42px] px-2.5 py-2 rounded-xl border border-slate-200/[0.1] bg-[#0D1320] text-sm font-mono text-white tabular-nums focus:outline-none focus:border-[#E11D48]"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-medium text-slate-600 mb-1">
+                <label className="block text-[11px] font-medium text-slate-400 mb-1">
                   RR (/mnt)
                 </label>
                 <input
@@ -869,11 +869,11 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
                       vitals: { ...draft.vitals, respRate: Number(e.target.value) || 0 },
                     })
                   }
-                  className="w-full min-h-[44px] px-2.5 py-2 rounded-xl border border-slate-300 text-sm font-mono tabular-nums focus:outline-none focus:border-teal-700"
+                  className="w-full min-h-[42px] px-2.5 py-2 rounded-xl border border-slate-200/[0.1] bg-[#0D1320] text-sm font-mono text-white tabular-nums focus:outline-none focus:border-[#E11D48]"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-medium text-slate-600 mb-1">
+                <label className="block text-[11px] font-medium text-slate-400 mb-1">
                   Suhu (°C)
                 </label>
                 <input
@@ -886,11 +886,11 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
                       vitals: { ...draft.vitals, temperature: Number(e.target.value) || 0 },
                     })
                   }
-                  className="w-full min-h-[44px] px-2.5 py-2 rounded-xl border border-slate-300 text-sm font-mono tabular-nums focus:outline-none focus:border-teal-700"
+                  className="w-full min-h-[42px] px-2.5 py-2 rounded-xl border border-slate-200/[0.1] bg-[#0D1320] text-sm font-mono text-white tabular-nums focus:outline-none focus:border-[#E11D48]"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-medium text-slate-600 mb-1">
+                <label className="block text-[11px] font-medium text-slate-400 mb-1">
                   SpO2 (%)
                 </label>
                 <input
@@ -902,14 +902,14 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
                       vitals: { ...draft.vitals, spo2: Number(e.target.value) || 0 },
                     })
                   }
-                  className="w-full min-h-[44px] px-2.5 py-2 rounded-xl border border-slate-300 text-sm font-mono tabular-nums focus:outline-none focus:border-teal-700"
+                  className="w-full min-h-[42px] px-2.5 py-2 rounded-xl border border-slate-200/[0.1] bg-[#0D1320] text-sm font-mono text-white tabular-nums focus:outline-none focus:border-[#E11D48]"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className="block text-xs font-medium text-slate-600 mb-1">
+                <label className="block text-[11px] font-medium text-slate-400 mb-1">
                   Skor Nyeri (0–10)
                 </label>
                 <input
@@ -926,15 +926,15 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
                       },
                     })
                   }
-                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:border-teal-700"
+                  className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-200/[0.1] bg-[#0D1320] text-sm font-mono text-white focus:outline-none focus:border-[#E11D48]"
                 />
               </div>
               <div className="sm:col-span-2">
-                <label className="block text-xs font-medium text-slate-600 mb-1">
+                <label className="block text-[11px] font-medium text-slate-400 mb-1">
                   Suplementasi Oksigen
                 </label>
                 <div className="flex items-center gap-2">
-                  <label className="min-h-[44px] px-3 rounded-xl border border-slate-300 flex items-center gap-2 text-xs font-medium text-slate-700 shrink-0 cursor-pointer">
+                  <label className="min-h-[42px] px-3 rounded-xl border border-slate-200/[0.1] bg-[#0D1320] flex items-center gap-2 text-xs font-medium text-slate-200 shrink-0 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={draft.vitals.oxygenSupport}
@@ -952,7 +952,7 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
                           },
                         })
                       }
-                      className="w-4 h-4 accent-teal-700"
+                      className="w-4 h-4 accent-[#E11D48]"
                     />
                     <span>Pakai O2</span>
                   </label>
@@ -966,7 +966,7 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
                       })
                     }
                     placeholder="Contoh: Nasal Kanul 3 Lpm"
-                    className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-teal-700"
+                    className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-200/[0.1] bg-[#0D1320] text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-[#E11D48]"
                   />
                 </div>
               </div>
@@ -975,13 +975,13 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
 
           {/* Section 3: Dokumentasi SBAR */}
           <section className="space-y-3">
-            <h3 className="text-sm font-bold text-slate-900 border-b border-slate-200 pb-1.5">
+            <h3 className="font-display text-sm font-bold text-white border-b border-slate-200/[0.08] pb-1.5">
               3. Catatan Handover SBAR
             </h3>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-800 mb-1">
-                S — Situation (Kondisi & keluhan utama terkini)
+              <label className="block text-xs font-medium text-slate-300 mb-1">
+                S — Situation (Kondisi &amp; keluhan utama terkini)
               </label>
               <textarea
                 rows={2}
@@ -989,12 +989,12 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
                 onChange={(e) =>
                   setDraft({ ...draft, sbar: { ...draft.sbar, situation: e.target.value } })
                 }
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-teal-700"
+                className="w-full px-3 py-2 rounded-xl border border-slate-200/[0.1] bg-[#0D1320] text-sm text-white focus:outline-none focus:border-[#E11D48]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-800 mb-1">
+              <label className="block text-xs font-medium text-slate-300 mb-1">
                 B — Background (Riwayat, terapi berjalan, hasil lab penting)
               </label>
               <textarea
@@ -1003,12 +1003,12 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
                 onChange={(e) =>
                   setDraft({ ...draft, sbar: { ...draft.sbar, background: e.target.value } })
                 }
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-teal-700"
+                className="w-full px-3 py-2 rounded-xl border border-slate-200/[0.1] bg-[#0D1320] text-sm text-white focus:outline-none focus:border-[#E11D48]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-800 mb-1">
+              <label className="block text-xs font-medium text-slate-300 mb-1">
                 A — Assessment (Masalah keperawatan, luka/drain, status akses)
               </label>
               <textarea
@@ -1017,13 +1017,13 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
                 onChange={(e) =>
                   setDraft({ ...draft, sbar: { ...draft.sbar, assessment: e.target.value } })
                 }
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-teal-700"
+                className="w-full px-3 py-2 rounded-xl border border-slate-200/[0.1] bg-[#0D1320] text-sm text-white focus:outline-none focus:border-[#E11D48]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-800 mb-1">
-                R — Recommendation (Rencana tindakan & kewaspadaan sif berikutnya)
+              <label className="block text-xs font-medium text-slate-300 mb-1">
+                R — Recommendation (Rencana tindakan &amp; kewaspadaan sif berikutnya)
               </label>
               <textarea
                 rows={2}
@@ -1034,12 +1034,12 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
                     sbar: { ...draft.sbar, recommendation: e.target.value },
                   })
                 }
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-teal-700"
+                className="w-full px-3 py-2 rounded-xl border border-slate-200/[0.1] bg-[#0D1320] text-sm text-white focus:outline-none focus:border-[#E11D48]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-800 mb-1">
+              <label className="block text-xs font-medium text-slate-300 mb-1">
                 Akses IV / Cairan Infus Berjalan
               </label>
               <input
@@ -1049,12 +1049,12 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
                   setDraft({ ...draft, sbar: { ...draft.sbar, ivAccess: e.target.value } })
                 }
                 placeholder="Contoh: IVFD RL 20 tpm tangan kanan hari ke-2"
-                className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-teal-700"
+                className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-200/[0.1] bg-[#0D1320] text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-[#E11D48]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-800 mb-1">
+              <label className="block text-xs font-medium text-slate-300 mb-1">
                 Terapi yang Diberikan (Obat, Injeksi, Cairan, Tindakan Medis)
               </label>
               <textarea
@@ -1064,14 +1064,14 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
                   setDraft({ ...draft, sbar: { ...draft.sbar, therapy: e.target.value } })
                 }
                 placeholder="Contoh: IVFD NaCl 0.9% 20 tpm, Inj. Ceftriaxone 2x1 gr IV, Nebulizer Combivent / 8 jam"
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-teal-700"
+                className="w-full px-3 py-2 rounded-xl border border-slate-200/[0.1] bg-[#0D1320] text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-[#E11D48]"
               />
             </div>
           </section>
 
           {/* Section 4: Tindakan Operan ke Sif Berikutnya */}
           <section className="space-y-3">
-            <h3 className="text-sm font-bold text-slate-900 border-b border-slate-200 pb-1.5">
+            <h3 className="font-display text-sm font-bold text-white border-b border-slate-200/[0.08] pb-1.5">
               4. Tindakan Operan ke Sif Berikutnya (Belum Dilakukan)
             </h3>
 
@@ -1087,12 +1087,12 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
                   }
                 }}
                 placeholder="Tambah tindakan belum selesai (misal: Cek GDS pukul 18.00)..."
-                className="flex-1 min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-teal-700"
+                className="flex-1 min-h-[42px] px-3 py-2 rounded-xl border border-slate-200/[0.1] bg-[#0D1320] text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-[#E11D48]"
               />
               <button
                 type="button"
                 onClick={handleAddTask}
-                className="min-h-[44px] px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold flex items-center gap-1.5 hover:bg-teal-800 shrink-0 cursor-pointer"
+                className="min-h-[42px] px-4 py-2 rounded-xl bg-[#E11D48] hover:bg-[#BE123C] text-white text-xs font-semibold flex items-center gap-1.5 shrink-0 cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 <span>Tambah</span>
@@ -1103,21 +1103,21 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
               {draft.sbar.pendingTasks.map((task, idx) => (
                 <div
                   key={`pending-${idx}`}
-                  className="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-amber-200 bg-amber-50/50"
+                  className="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-amber-500/35 bg-amber-950/40"
                 >
                   <button
                     type="button"
                     onClick={() => handleToggleTask(task, true)}
-                    className="flex items-center gap-2.5 text-left text-xs font-medium text-slate-900 flex-1 min-h-[36px] cursor-pointer"
+                    className="flex items-center gap-2.5 text-left text-xs font-medium text-amber-100 flex-1 min-h-[36px] cursor-pointer"
                   >
-                    <span className="w-5 h-5 rounded-md border-2 border-amber-600 bg-white shrink-0" />
+                    <span className="w-5 h-5 rounded-md border-2 border-amber-400 bg-[#0D1320] shrink-0" />
                     <span>{task}</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => handleRemoveTask(task, true)}
                     aria-label="Hapus tindakan"
-                    className="p-2 text-slate-400 hover:text-red-600 cursor-pointer"
+                    className="p-2 text-slate-400 hover:text-[#FB7185] cursor-pointer"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -1127,14 +1127,14 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
               {draft.sbar.completedTasks.map((task, idx) => (
                 <div
                   key={`done-${idx}`}
-                  className="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-200 bg-white"
+                  className="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-200/[0.08] bg-[#0D1320]"
                 >
                   <button
                     type="button"
                     onClick={() => handleToggleTask(task, false)}
                     className="flex items-center gap-2.5 text-left text-xs text-slate-500 line-through flex-1 min-h-[36px] cursor-pointer"
                   >
-                    <span className="w-5 h-5 rounded-md bg-teal-700 text-white flex items-center justify-center shrink-0">
+                    <span className="w-5 h-5 rounded-md bg-emerald-600 text-white flex items-center justify-center shrink-0">
                       <Check className="w-3.5 h-3.5" />
                     </span>
                     <span>{task}</span>
@@ -1143,7 +1143,7 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
                     type="button"
                     onClick={() => handleRemoveTask(task, false)}
                     aria-label="Hapus tindakan selesai"
-                    className="p-2 text-slate-400 hover:text-red-600 cursor-pointer"
+                    className="p-2 text-slate-400 hover:text-[#FB7185] cursor-pointer"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -1154,13 +1154,13 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
 
           {/* Section 5: Keselamatan Pasien */}
           <section className="space-y-3">
-            <h3 className="text-sm font-bold text-slate-900 border-b border-slate-200 pb-1.5">
-              5. Kewaspadaan & Keselamatan Pasien
+            <h3 className="font-display text-sm font-bold text-white border-b border-slate-200/[0.08] pb-1.5">
+              5. Kewaspadaan &amp; Keselamatan Pasien
             </h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-slate-600 mb-1">
+                <label className="block text-[11px] font-medium text-slate-400 mb-1">
                   Risiko Jatuh
                 </label>
                 <select
@@ -1171,7 +1171,7 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
                       safety: { ...draft.safety, fallRisk: e.target.value as FallRiskLevel },
                     })
                   }
-                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:border-teal-700"
+                  className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-200/[0.1] bg-[#0D1320] text-sm text-white focus:outline-none focus:border-[#E11D48]"
                 >
                   <option value="Rendah">Rendah</option>
                   <option value="Sedang">Sedang</option>
@@ -1180,7 +1180,7 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
               </div>
 
               <div className="flex items-end">
-                <label className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 flex items-center gap-2.5 text-sm font-medium text-slate-800 cursor-pointer">
+                <label className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-200/[0.1] bg-[#0D1320] flex items-center gap-2.5 text-sm font-medium text-slate-200 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={draft.safety.npoStatus}
@@ -1190,7 +1190,7 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
                         safety: { ...draft.safety, npoStatus: e.target.checked },
                       })
                     }
-                    className="w-4 h-4 accent-amber-600"
+                    className="w-4 h-4 accent-amber-500"
                   />
                   <span>Status Puasa (NPO)</span>
                 </label>
@@ -1198,7 +1198,7 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
             </div>
 
             <div className="space-y-2">
-              <label className="flex items-center gap-2.5 text-sm font-medium text-slate-800 cursor-pointer min-h-[36px]">
+              <label className="flex items-center gap-2.5 text-sm font-medium text-slate-200 cursor-pointer min-h-[36px]">
                 <input
                   type="checkbox"
                   checked={draft.safety.hasAllergy}
@@ -1208,7 +1208,7 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
                       safety: { ...draft.safety, hasAllergy: e.target.checked },
                     })
                   }
-                  className="w-4 h-4 accent-red-600"
+                  className="w-4 h-4 accent-[#E11D48]"
                 />
                 <span>Alergi Obat / Makanan</span>
               </label>
@@ -1223,11 +1223,11 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
                     })
                   }
                   placeholder="Detail alergi..."
-                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-red-300 text-sm focus:outline-none focus:border-red-600"
+                  className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-red-500/40 bg-[#0D1320] text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-[#E11D48]"
                 />
               )}
 
-              <label className="flex items-center gap-2.5 text-sm font-medium text-slate-800 cursor-pointer min-h-[36px]">
+              <label className="flex items-center gap-2.5 text-sm font-medium text-slate-200 cursor-pointer min-h-[36px]">
                 <input
                   type="checkbox"
                   checked={draft.safety.highAlertMeds}
@@ -1237,7 +1237,7 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
                       safety: { ...draft.safety, highAlertMeds: e.target.checked },
                     })
                   }
-                  className="w-4 h-4 accent-red-600"
+                  className="w-4 h-4 accent-[#E11D48]"
                 />
                 <span>Terapi Obat High-Alert / Transfusi / AV Shunt</span>
               </label>
@@ -1252,11 +1252,11 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
                     })
                   }
                   placeholder="Detail obat high-alert / perhatian khusus..."
-                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-teal-700"
+                  className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-200/[0.1] bg-[#0D1320] text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-[#E11D48]"
                 />
               )}
 
-              <label className="flex items-center gap-2.5 text-sm font-medium text-slate-800 cursor-pointer min-h-[36px]">
+              <label className="flex items-center gap-2.5 text-sm font-medium text-slate-200 cursor-pointer min-h-[36px]">
                 <input
                   type="checkbox"
                   checked={draft.safety.isolation}
@@ -1266,7 +1266,7 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
                       safety: { ...draft.safety, isolation: e.target.checked },
                     })
                   }
-                  className="w-4 h-4 accent-amber-600"
+                  className="w-4 h-4 accent-amber-500"
                 />
                 <span>Pasien Isolasi (Airborne / Droplet / Kontak)</span>
               </label>
@@ -1281,7 +1281,7 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
                     })
                   }
                   placeholder="Jenis isolasi & kewaspadaan APD..."
-                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-teal-700"
+                  className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-200/[0.1] bg-[#0D1320] text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-[#E11D48]"
                 />
               )}
             </div>
@@ -1289,12 +1289,12 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
 
           {/* Section 6: Catatan Verifikasi Penerima & Manajemen Bed */}
           <section className="space-y-3">
-            <h3 className="text-sm font-bold text-slate-900 border-b border-slate-200 pb-1.5">
-              6. Catatan Penerima & Manajemen Bed
+            <h3 className="font-display text-sm font-bold text-white border-b border-slate-200/[0.08] pb-1.5">
+              6. Catatan Penerima &amp; Manajemen Bed
             </h3>
 
             <div>
-              <label className="block text-xs font-medium text-slate-600 mb-1">
+              <label className="block text-[11px] font-medium text-slate-400 mb-1">
                 Catatan Penerima Operan / Kashift ({nurseTeamLabel || 'Tim Sif'})
               </label>
               <input
@@ -1307,7 +1307,7 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
                   scheduleAutoSave();
                 }}
                 placeholder="Contoh: Gelang identitas, cairan infus, dan luka sudah dicek bersama..."
-                className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-teal-700"
+                className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-200/[0.1] bg-[#0D1320] text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-[#E11D48]"
               />
             </div>
 
@@ -1317,7 +1317,7 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
                   <button
                     type="button"
                     onClick={() => setShowTransfer((prev) => !prev)}
-                    className="min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-1.5 cursor-pointer"
+                    className="min-h-[42px] px-3.5 py-2 rounded-xl border border-slate-200/[0.12] bg-[#0D1320] text-xs font-semibold text-slate-200 hover:bg-[#161F30] flex items-center gap-1.5 cursor-pointer"
                   >
                     <ArrowRightLeft className="w-4 h-4" />
                     <span>Pindah Bed</span>
@@ -1327,7 +1327,7 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
                 <button
                   type="button"
                   onClick={() => setConfirmDischarge(true)}
-                  className="min-h-[44px] px-3.5 py-2 rounded-xl border border-red-200 text-xs font-semibold text-red-700 hover:bg-red-50 flex items-center gap-1.5 cursor-pointer"
+                  className="min-h-[42px] px-3.5 py-2 rounded-xl border border-red-500/40 bg-red-950/40 text-xs font-semibold text-red-200 hover:bg-red-950/70 flex items-center gap-1.5 cursor-pointer"
                 >
                   <LogOut className="w-4 h-4" />
                   <span>Pasien KRS (Kosongkan Bed)</span>
@@ -1336,14 +1336,14 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
             )}
 
             {showTransfer && emptyBeds.length > 0 && (
-              <div className="p-3 rounded-xl border border-slate-200 bg-slate-50 flex flex-wrap items-center gap-2">
-                <span className="text-xs font-medium text-slate-700">
+              <div className="p-3 rounded-xl border border-slate-200/[0.08] bg-[#0D1320] flex flex-wrap items-center gap-2">
+                <span className="text-xs font-medium text-slate-300">
                   Pindahkan pasien ke:
                 </span>
                 <select
                   value={targetBed}
                   onChange={(e) => setTargetBed(Number(e.target.value))}
-                  className="min-h-[40px] px-3 py-1.5 rounded-lg border border-slate-300 text-xs bg-white font-mono"
+                  className="min-h-[40px] px-3 py-1.5 rounded-lg border border-slate-200/[0.1] bg-[#111827] text-xs text-white font-mono"
                 >
                   {emptyBeds.map((eb) => (
                     <option key={eb.bedNumber} value={eb.bedNumber}>
@@ -1357,7 +1357,7 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
                     onTransfer(bed.bedNumber, targetBed);
                     onClose();
                   }}
-                  className="min-h-[40px] px-3.5 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold cursor-pointer"
+                  className="min-h-[40px] px-3.5 py-1.5 rounded-lg bg-[#E11D48] hover:bg-[#BE123C] text-white text-xs font-semibold cursor-pointer"
                 >
                   Konfirmasi Pindah
                 </button>
@@ -1365,19 +1365,19 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
             )}
 
             {confirmDischarge && (
-              <div className="p-3.5 rounded-xl border border-red-200 bg-red-50 space-y-2.5">
-                <p className="text-xs font-medium text-red-900">
-                  Catat KRS & kosongkan <strong>{bed.roomLabel} · {bed.bedCode}</strong> atas nama{' '}
+              <div className="p-3.5 rounded-xl border border-red-500/40 bg-red-950/50 space-y-2.5">
+                <p className="text-xs font-medium text-red-100">
+                  Catat KRS &amp; kosongkan <strong>{bed.roomLabel} · {bed.bedCode}</strong> atas nama{' '}
                   <strong>{draft.name}</strong>?
                 </p>
                 <div>
-                  <label className="block text-[11px] font-semibold text-red-900 mb-1">
+                  <label className="block text-[11px] font-medium text-red-200 mb-1">
                     Status Keluar (KRS)
                   </label>
                   <select
                     value={dischargeReason}
                     onChange={(e) => setDischargeReason(e.target.value)}
-                    className="w-full min-h-[40px] px-3 py-1.5 rounded-lg border border-red-200 bg-white text-xs font-medium text-slate-800 focus:outline-none focus:border-red-600"
+                    className="w-full min-h-[40px] px-3 py-1.5 rounded-lg border border-red-500/40 bg-[#0D1320] text-xs font-medium text-white focus:outline-none focus:border-[#E11D48]"
                   >
                     <option value="Pulang Medis / Sembuh">Pulang Medis / Sembuh</option>
                     <option value="Pulang Atas Permintaan Sendiri (APS)">
@@ -1395,14 +1395,14 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
                       onDischarge(bed.bedNumber, dischargeReason);
                       onClose();
                     }}
-                    className="min-h-[40px] px-3.5 py-1.5 rounded-lg bg-red-700 text-white text-xs font-semibold cursor-pointer"
+                    className="min-h-[40px] px-3.5 py-1.5 rounded-lg bg-[#E11D48] hover:bg-[#BE123C] text-white text-xs font-semibold cursor-pointer"
                   >
-                    Ya, Catat KRS & Kosongkan Bed
+                    Ya, Catat KRS &amp; Kosongkan Bed
                   </button>
                   <button
                     type="button"
                     onClick={() => setConfirmDischarge(false)}
-                    className="min-h-[40px] px-3.5 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-medium text-slate-700 cursor-pointer"
+                    className="min-h-[40px] px-3.5 py-1.5 rounded-lg bg-[#0D1320] border border-slate-200/[0.12] text-xs font-medium text-slate-300 cursor-pointer"
                   >
                     Batal
                   </button>
@@ -1413,12 +1413,12 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
         </div>
 
         {/* Sticky Bottom Action Footer */}
-        <div className="px-5 py-3.5 border-t border-slate-200 bg-white flex flex-wrap items-center justify-between gap-3 shrink-0 pb-safe">
-          <div className="text-xs text-slate-500">
+        <div className="px-5 py-3.5 border-t border-slate-200/[0.08] bg-[#0D1320] flex flex-wrap items-center justify-between gap-3 shrink-0 pb-safe">
+          <div className="text-xs text-slate-400">
             {autoSaveStatus === 'saving' ? (
-              <span className="text-amber-700 font-medium">Menyimpan otomatis...</span>
+              <span className="text-amber-300 font-medium">Menyimpan otomatis...</span>
             ) : autoSaveStatus === 'saved' ? (
-              <span className="text-teal-700 font-semibold">Tersimpan otomatis</span>
+              <span className="text-emerald-400 font-semibold">Tersimpan otomatis</span>
             ) : (
               <span>Perubahan tersimpan otomatis saat diisi.</span>
             )}
@@ -1428,7 +1428,7 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
             <button
               type="button"
               onClick={handleClose}
-              className="min-h-[44px] px-4 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 text-xs font-semibold hover:bg-slate-50 flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+              className="min-h-[42px] px-4 py-2 rounded-xl border border-slate-200/[0.12] bg-[#111827] text-white text-xs font-semibold hover:bg-[#161F30] flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
             >
               <span>Tutup</span>
             </button>
@@ -1440,10 +1440,10 @@ export const BedDetailDrawer: React.FC<BedDetailDrawerProps> = ({
                   commitNow();
                   onToggleVerify(bed.bedNumber, !bed.handover.verified, receiverNoteRef.current);
                 }}
-                className={`min-h-[44px] px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`min-h-[42px] px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer ${
                   bed.handover.verified
-                    ? 'bg-emerald-700 text-white hover:bg-emerald-800'
-                    : 'bg-teal-700 text-white hover:bg-teal-800'
+                    ? 'bg-emerald-950/70 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-950'
+                    : 'bg-[#E11D48] hover:bg-[#BE123C] text-white shadow-[0_4px_14px_rgba(225,29,72,0.28)]'
                 }`}
               >
                 <CheckCircle2 className="w-4 h-4" />
