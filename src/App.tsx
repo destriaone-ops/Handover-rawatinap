@@ -330,14 +330,15 @@ export default function App() {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
       {/* Sticky Top Bar */}
-      <header className="sticky top-0 z-30 h-[52px] md:h-16 bg-white/95 backdrop-blur-md border-b border-slate-200 no-print">
+      <header className="sticky top-0 z-30 border-t-2 border-red-600 h-[58px] md:h-[68px] bg-slate-950/95 backdrop-blur-md border-b border-slate-800 no-print">
         <div className="max-w-7xl mx-auto h-full px-3 sm:px-6 flex items-center justify-between gap-3">
           <button
             type="button"
             onClick={() => setActiveView('board')}
-            className="text-base sm:text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 cursor-pointer"
+            className="flex flex-col text-left tracking-tight text-white whitespace-nowrap shrink-0 cursor-pointer"
           >
-            Ruangan Sakura
+            <span className="text-sm sm:text-base font-bold">RS Bhayangkara Bondowoso</span>
+            <span className="text-[10px] sm:text-xs font-medium text-slate-400">Sistem Serah Terima Keperawatan</span>
           </button>
 
           <nav className="hidden md:flex items-center gap-4 lg:gap-5 text-sm font-medium overflow-x-auto">
@@ -390,10 +391,10 @@ export default function App() {
             </button>
 
             <div className="hidden xl:flex flex-col text-right px-2 leading-tight">
-              <span className="text-xs font-bold text-slate-900 max-w-[130px] truncate">
+              <span className="text-xs font-bold text-white max-w-[130px] truncate">
                 {user.fullName}
               </span>
-              <span className="text-[10px] font-medium text-teal-800">{user.position}</span>
+              <span className="text-[10px] font-medium text-red-300">{user.position}</span>
             </div>
 
             {activeView !== 'handover' ? (
@@ -455,12 +456,13 @@ export default function App() {
           <>
             {/* Compact Ward Context & 4-Column KPI Strip */}
             <section className="no-print space-y-3">
-          <div>
-            <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight text-balance">
-              Serah Terima Keperawatan (SBAR) — Sakura 1–10 (30 Bed) & Sakura 11–13 (3 Bed)
+          <div className="rounded-2xl border border-slate-800 border-l-4 border-l-red-600 bg-slate-950 px-4 py-4 sm:px-5 shadow-sm">
+            <p className="mb-1 text-[10px] sm:text-xs font-bold uppercase tracking-[0.16em] text-red-300">RS Bhayangkara Bondowoso · Ruang Rawat Inap</p>
+            <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight text-balance">
+              Serah Terima Keperawatan (SBAR)
             </h1>
-            <p className="text-xs sm:text-sm text-slate-500 mt-0.5 leading-relaxed">
-              <span className="font-mono font-semibold text-teal-800 tabular-nums">
+            <p className="text-xs sm:text-sm text-slate-300 mt-1 leading-relaxed">
+              <span className="font-mono font-semibold text-red-300 tabular-nums">
                 Realtime: {formatDateId(realtimeDate)} · {realtimeTime}
               </span>{' '}
               · Sif {session.shift} ({session.date}) · Kashift:{' '}

@@ -62,18 +62,19 @@ export const AuthGate: React.FC = () => {
   );
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4">
+    <div className="min-h-screen border-t-4 border-red-700 bg-black flex flex-col items-center justify-center p-4">
       <div className="w-full max-w-md space-y-5">
         {/* Header Branding */}
         <div className="text-center space-y-2">
-          <div className="w-12 h-12 rounded-2xl bg-teal-700 text-white flex items-center justify-center mx-auto shadow-xs">
+          <div className="w-12 h-12 rounded-2xl bg-red-700 text-white flex items-center justify-center mx-auto shadow-xs">
             <ShieldCheck className="w-6 h-6" />
           </div>
-          <h1 className="text-xl font-bold text-slate-900 tracking-tight">
-            Handover Keperawatan — Ruangan Sakura
+          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-red-300">RS Bhayangkara Bondowoso</p>
+          <h1 className="text-xl font-bold text-white tracking-tight">
+            Sistem Serah Terima Keperawatan
           </h1>
-          <p className="text-xs text-slate-500 max-w-sm mx-auto leading-relaxed">
-            Sistem terproteksi cloud untuk kerahasiaan data rekam medis &amp; serah terima 33 bed pasien.
+          <p className="text-xs text-slate-300 max-w-sm mx-auto leading-relaxed">
+            Ruang Rawat Inap · Serah terima SBAR untuk 33 tempat tidur pasien.
           </p>
         </div>
 

@@ -1,5 +1,19 @@
 @import "tailwindcss";
 
+@theme inline {
+  --color-teal-50: #fff1f2;
+  --color-teal-100: #ffe4e6;
+  --color-teal-200: #fecdd3;
+  --color-teal-300: #fda4af;
+  --color-teal-400: #fb7185;
+  --color-teal-500: #f43f5e;
+  --color-teal-600: #e11d48;
+  --color-teal-700: #be123c;
+  --color-teal-800: #9f1239;
+  --color-teal-900: #881337;
+  --color-teal-950: #4c0519;
+}
+
 @layer base {
   :root {
     --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
